@@ -20,6 +20,7 @@ For information about getting started with this mod, see the above video tutoria
   * **Français** (French): Jagm
   * **Italiano** (Italian): Anonymous
   * **日本語** (Japanese): Hamutaromaru
+  * **한국어** (Korean): StrawberrySushi
   * **Português brasileiro** (Portuguese, Brazilian): pGabrielVP and PrincessStellar
   * **Русский** (Russian): AstardGrimoire
   * **toki pona** (Toki Pona): Jagm
