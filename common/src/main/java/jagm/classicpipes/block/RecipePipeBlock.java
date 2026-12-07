@@ -16,6 +16,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
+/**
+ * Networked pipe for directing ingredients and receiving the result of recipes.
+ * @see RecipePipeEntity
+ */
 public class RecipePipeBlock extends NetworkedPipeBlock {
 
     public RecipePipeBlock(Properties properties) {
@@ -37,6 +41,7 @@ public class RecipePipeBlock extends NetworkedPipeBlock {
         if (level instanceof ServerLevel serverLevel) {
             BlockEntity blockEntity = serverLevel.getBlockEntity(pos);
             if (blockEntity instanceof RecipePipeEntity craftingPipe) {
+                // Drop the ingredients being held for a queued recipe.
                 craftingPipe.dropHeldItems(serverLevel, pos);
             }
         }
@@ -46,6 +51,7 @@ public class RecipePipeBlock extends NetworkedPipeBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (level instanceof ServerLevel && level.getBlockEntity(pos) instanceof RecipePipeEntity recipePipe) {
+            // Open menu, with filter contents, direction data, position, and configuration options sent as additional menu data.
             Services.LOADER_SERVICE.openMenu(
                     (ServerPlayer) player,
                     recipePipe,

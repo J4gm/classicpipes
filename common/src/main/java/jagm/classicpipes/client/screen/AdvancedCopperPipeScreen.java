@@ -12,6 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
+/** Screen for the advanced copper item pipe. */
 public class AdvancedCopperPipeScreen extends FilterScreen<AdvancedCopperPipeMenu> {
 
     private static final Identifier BACKGROUND = MiscUtil.identifier("textures/gui/container/networked_pipe.png");
@@ -23,6 +24,7 @@ public class AdvancedCopperPipeScreen extends FilterScreen<AdvancedCopperPipeMen
     @Override
     protected void init() {
         super.init();
+        // Match components checkbox.
         this.addRenderableWidget(SmallerCheckbox.builder()
                 .pos(this.leftPos + 8, this.topPos + 38)
                 .onValueChange(this::matchComponentsCheckboxChanged)
@@ -47,6 +49,7 @@ public class AdvancedCopperPipeScreen extends FilterScreen<AdvancedCopperPipeMen
     }
 
     private void matchComponentsCheckboxChanged(SmallerCheckbox checkbox, boolean checked) {
+        // Inform the server that the checkbox has changed.
         Services.LOADER_SERVICE.sendToServer(new ServerBoundMatchComponentsPayload(checked));
     }
 

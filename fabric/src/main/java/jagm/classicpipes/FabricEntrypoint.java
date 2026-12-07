@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 @SuppressWarnings("unused")
 public class FabricEntrypoint implements ModInitializer {
 
+    /** The number of Fabric droplets in a millibucket. */
     public static final long FLUID_CONVERSION_RATE = FluidConstants.BUCKET / 1000;
 
     @Override

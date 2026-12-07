@@ -5,6 +5,7 @@ import jagm.classicpipes.util.ItemInPipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 
+/** Item pipe for accelerating items. */
 public class GoldenPipeEntity extends RoundRobinPipeEntity {
 
     public GoldenPipeEntity(BlockPos pos, BlockState state) {

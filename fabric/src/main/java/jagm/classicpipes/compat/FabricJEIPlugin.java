@@ -40,6 +40,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/** JEI plugin for Fabric. Enables recipe transfer into recipe pipes, and fluid/item dragging into pipe filters. */
 @JeiPlugin
 public class FabricJEIPlugin implements IModPlugin {
 
@@ -50,6 +51,7 @@ public class FabricJEIPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
+        // Recipe transfer into recipe pipes.
         registration.addUniversalRecipeTransferHandler(new IUniversalRecipeTransferHandler<RecipePipeMenu>() {
 
             @Override
@@ -70,15 +72,18 @@ public class FabricJEIPlugin implements IModPlugin {
                     List<IRecipeSlotView> inputs = recipeSlots.getSlotViews(RecipeIngredientRole.INPUT);
                     List<ItemStack> recipeToSend = new ArrayList<>();
                     List<Integer> slotsToSend = new ArrayList<>();
+                    // Build a list of ingredients to transfer.
                     for (int i = 0; i < 9; i++) {
                         ItemStack stack = ItemStack.EMPTY;
                         if (inputs.size() > i) {
                             List<ItemStack> inputStacks = inputs.get(i).getItemStacks().toList();
                             if (!inputStacks.isEmpty()) {
                                 stack = inputStacks.getFirst();
-                                if (inputStacks.size() > 1) {
+                                if (inputStacks.size() > 1) { // The recipe calls for a tag rather than a single item.
+                                    // Get a tag that could apply to this list of items.
                                     Optional<TagKey<?>> optionalTag = MiscUtil.getTagEquivalent(inputStacks, ItemStack::getItem, itemRegistry::getTags);
                                     if (optionalTag.isPresent()) {
+                                        // Represent the tag using a tag label.
                                         stack = new ItemStack(ClassicPipes.TAG_LABEL, inputStacks.getFirst().getCount());
                                         stack.set(ClassicPipes.LABEL_COMPONENT, optionalTag.get().location().toString());
                                     }
@@ -91,6 +96,7 @@ public class FabricJEIPlugin implements IModPlugin {
                         }
                         recipePipeMenu.getSlot(i).set(stack);
                     }
+                    // Get the recipe result for transfer.
                     List<IRecipeSlotView> outputs = recipeSlots.getSlotViews(RecipeIngredientRole.OUTPUT);
                     ItemStack stack = outputs.getFirst().getDisplayedItemStack().orElse(ItemStack.EMPTY);
                     if (!(stack.getItem() instanceof LabelItem)) {
@@ -100,6 +106,7 @@ public class FabricJEIPlugin implements IModPlugin {
                         }
                         recipePipeMenu.getSlot(9).set(stack);
                     }
+                    // Send the transferred recipe to the server.
                     Services.LOADER_SERVICE.sendToServer(new ServerBoundTransferRecipePayload(recipeToSend, slotsToSend));
                 }
                 return null;
@@ -110,21 +117,27 @@ public class FabricJEIPlugin implements IModPlugin {
 
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        // Fluid / item dragging into filter slots.
         registration.addGhostIngredientHandler(FilterScreen.class, new IGhostIngredientHandler<>() {
 
             @Override
             public <I> List<Target<I>> getTargetsTyped(FilterScreen filterScreen, ITypedIngredient<I> ingredient, boolean doStart) {
+                // A list of slots that the dragged item could be placed into.
                 List<Target<I>> validSlots = new ArrayList<>();
                 if (doStart) {
+                    // Assume it's an item for now.
                     ItemStack stack = ingredient.getItemStack().orElse(ItemStack.EMPTY);
-                    if (filterScreen instanceof FluidFilterScreen<?>) {
+                    if (filterScreen instanceof FluidFilterScreen<?>) { // It's a fluid filter.
                         FluidWithData fluid;
                         if (ingredient.getIngredient() instanceof IJeiFluidIngredient fluidStack) {
+                            // The dragged thing was actually a fluid stack, so just grab the fluid.
                             fluid = new FluidWithData(fluidStack.getFluidVariant().getFluid(), fluidStack.getFluidVariant().getComponentsPatch());
                         } else {
+                            // The dragged thing was indeed an item stack, so find its associated fluid.
                             fluid = Services.LOADER_SERVICE.getFluidFromStack(stack);
                         }
                         if (!fluid.isBlank()) {
+                            // Add each valid filter slot.
                             for (int i = 0; i < filterScreen.filterSlots(); i++) {
                                 Slot slot = filterScreen.getMenu().getSlot(i);
                                 if (slot.container instanceof Filter) {
@@ -139,6 +152,7 @@ public class FabricJEIPlugin implements IModPlugin {
                                         public void accept(I ingredient) {
                                             ItemStack bucketStack = fluid.getBucketStack();
                                             slot.set(bucketStack);
+                                            // Inform the server that the filter has changed.
                                             Services.LOADER_SERVICE.sendToServer(new ServerBoundSetFilterPayload(slot.index, bucketStack));
                                         }
 
@@ -146,7 +160,8 @@ public class FabricJEIPlugin implements IModPlugin {
                                 }
                             }
                         }
-                    } else if (!stack.isEmpty()) {
+                    } else if (!stack.isEmpty()) { // It's an item filter.
+                        // Add each valid filter slot.
                         for (int i = 0; i < filterScreen.filterSlots(); i++) {
                             Slot slot = filterScreen.getMenu().getSlot(i);
                             if (slot.container instanceof Filter) {
@@ -160,6 +175,7 @@ public class FabricJEIPlugin implements IModPlugin {
                                     @Override
                                     public void accept(I ingredient) {
                                         slot.set(stack);
+                                        // Inform the server that the filter has changed.
                                         Services.LOADER_SERVICE.sendToServer(new ServerBoundSetFilterPayload(slot.index, stack));
                                     }
 

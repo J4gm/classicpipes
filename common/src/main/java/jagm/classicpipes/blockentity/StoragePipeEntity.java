@@ -24,14 +24,22 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+/** Networked pipe combining the functions of a matching pipe and a provider pipe. */
 public class StoragePipeEntity extends NetworkedPipeEntity implements MenuProvider, ProviderPipe, MatchingPipe {
 
+    // True if this is a default route.
     private boolean defaultRoute;
+    // True if this should only match items with the same components as those in the container.
     private boolean matchComponents;
+    // True if this should leave one of each item type in the container.
     private boolean leaveOne;
+    // Cache of items to provide to the network.
     private final List<ItemStack> providerCache;
+    // Cache of items to match against.
     private final List<ItemStack> matchingCache;
+    // False if the caches should be refreshed.
     private boolean cacheInitialised;
+    // List of items that cannot fit in the container because it is full.
     private final List<ItemStack> cannotFit;
 
     public StoragePipeEntity(BlockPos pos, BlockState state) {
@@ -47,6 +55,7 @@ public class StoragePipeEntity extends NetworkedPipeEntity implements MenuProvid
 
     @Override
     public void tickServer(ServerLevel level, BlockPos pos, BlockState state) {
+        // Initialise the caches.
         if (!this.cacheInitialised && !state.getValue(MatchingPipeBlock.FACING).equals(FacingOrNone.NONE)) {
             this.updateCache(level, pos, state.getValue(MatchingPipeBlock.FACING).getDirection());
             this.cacheInitialised = true;
@@ -54,17 +63,21 @@ public class StoragePipeEntity extends NetworkedPipeEntity implements MenuProvid
         super.tickServer(level, pos, state);
     }
 
+    // Update the two caches.
     private void updateCache(ServerLevel level, BlockPos pos, Direction facing) {
         this.providerCache.clear();
         this.matchingCache.clear();
         this.cannotFit.clear();
+        // Get extractable items from the container.
         List<ItemStack> extractableStacks = Services.LOADER_SERVICE.getExtractableContainerItems(level, pos.relative(facing), facing.getOpposite());
         Iterator<ItemStack> iterator = extractableStacks.iterator();
         while (iterator.hasNext()) {
             ItemStack stack = iterator.next();
             if (stack.getItem() instanceof LabelItem) {
+                // Ignore labels.
                 iterator.remove();
             } else if (this.shouldLeaveOne()) {
+                // Shrink each stack if leave one is enabled.
                 stack.shrink(1);
                 if (stack.isEmpty()) {
                     iterator.remove();
@@ -72,7 +85,9 @@ public class StoragePipeEntity extends NetworkedPipeEntity implements MenuProvid
             }
         }
         this.providerCache.addAll(extractableStacks);
+        // The matching cache should ignore leave one and include labels.
         this.matchingCache.addAll(Services.LOADER_SERVICE.getAllContainerItems(level, pos.relative(facing), facing.getOpposite()));
+        // Inform the network that the cache has updated.
         if (this.hasNetwork()) {
             this.getNetwork().cacheUpdated();
         }
@@ -125,6 +140,10 @@ public class StoragePipeEntity extends NetworkedPipeEntity implements MenuProvid
         return this.defaultRoute;
     }
 
+    /**
+     * Set whether this is a default route and update the network accordingly.
+     * @param defaultRoute True if this should be a default route.
+     */
     public void setDefaultRoute(boolean defaultRoute) {
         this.defaultRoute = defaultRoute;
         if (defaultRoute) {
@@ -142,6 +161,10 @@ public class StoragePipeEntity extends NetworkedPipeEntity implements MenuProvid
         this.matchComponents = matchComponents;
     }
 
+    /**
+     * Set whether this should leave one of each item type, and update the caches accordingly.
+     * @param leaveOne True if this should leave one of each item type in the container.
+     */
     public void setLeaveOne(boolean leaveOne) {
         this.leaveOne = leaveOne;
         Direction facing = this.getBlockState().getValue(ProviderPipeBlock.FACING).getDirection();

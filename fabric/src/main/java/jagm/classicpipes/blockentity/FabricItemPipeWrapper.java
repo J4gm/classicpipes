@@ -9,6 +9,7 @@ import net.minecraft.core.Direction;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 
+/** Wrapper for making item pipes into Fabric item storages. */
 public class FabricItemPipeWrapper implements Storage<ItemVariant>, StorageView<ItemVariant> {
 
     private final ItemPipeEntity pipe;

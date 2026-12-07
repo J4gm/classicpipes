@@ -8,6 +8,10 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.player.Player;
 
+/**
+ * Payload allowing a client to update the active stocking status of a stocking pipe.
+ * @param activeStocking
+ */
 public record ServerBoundActiveStockingPayload(boolean activeStocking) implements SelfHandler {
 
     public static final Type<ServerBoundActiveStockingPayload> TYPE = new Type<>(MiscUtil.identifier("active_stocking"));

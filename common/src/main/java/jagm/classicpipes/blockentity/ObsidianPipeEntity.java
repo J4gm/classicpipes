@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.state.BlockState;
 
+/** Item pipe that deletes items. */
 public class ObsidianPipeEntity extends ItemPipeEntity {
 
     public ObsidianPipeEntity(BlockPos pos, BlockState state) {
@@ -24,6 +25,7 @@ public class ObsidianPipeEntity extends ItemPipeEntity {
     public void eject(ServerLevel level, BlockPos pos, ItemInPipe item) {
         level.playSound(null, pos, ClassicPipes.OBSIDIAN_PIPE_DESTROY_ITEM, SoundSource.BLOCKS, 0.25F, 4.0F);
         for (int i = 0; i < 4; i++) {
+            // Item smashing particle effect.
             level.sendParticles(
                     new ItemParticleOption(ParticleTypes.ITEM, item.getStack().getItem()),
                     pos.getX() + 0.5F,
@@ -36,6 +38,7 @@ public class ObsidianPipeEntity extends ItemPipeEntity {
                     0.1F
             );
         }
+        // No actual handling of the item, so the item just disappears.
     }
 
     @Override

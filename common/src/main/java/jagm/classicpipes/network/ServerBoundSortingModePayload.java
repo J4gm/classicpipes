@@ -11,6 +11,10 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 
+/**
+ * Payload allowing a client to update the sorting mode of a pipe network.
+ * @param sortingMode The new sorting mode.
+ */
 public record ServerBoundSortingModePayload(SortingMode sortingMode) implements SelfHandler {
 
     public static final CustomPacketPayload.Type<ServerBoundSortingModePayload> TYPE = new CustomPacketPayload.Type<>(MiscUtil.identifier("sorting_mode"));

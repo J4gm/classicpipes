@@ -16,6 +16,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
+/**
+ * Item pipe for sorting items.
+ * @see DiamondPipeEntity
+ */
 public class DiamondPipeBlock extends BooleanDirectionsPipeBlock {
 
     public DiamondPipeBlock(Properties properties) {
@@ -34,7 +38,9 @@ public class DiamondPipeBlock extends BooleanDirectionsPipeBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        // Open the menu.
         if (level instanceof ServerLevel && level.getBlockEntity(pos) instanceof DiamondPipeEntity diamondPipe) {
+            // Send filter items and pipe config as additional menu data.
             Services.LOADER_SERVICE.openMenu(
                     (ServerPlayer) player,
                     diamondPipe,

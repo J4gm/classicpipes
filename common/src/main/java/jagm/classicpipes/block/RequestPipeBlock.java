@@ -15,6 +15,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
+/**
+ * Networked pipe for requesting items from a network.
+ * @see RequestPipeEntity
+ */
 public class RequestPipeBlock extends NetworkedPipeBlock {
 
     public RequestPipeBlock(Properties properties) {
@@ -34,6 +38,7 @@ public class RequestPipeBlock extends NetworkedPipeBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (player instanceof ServerPlayer serverPlayer && level.getBlockEntity(pos) instanceof RequestPipeEntity requestPipe && requestPipe.hasNetwork()) {
+            // Open request menu.
             Services.LOADER_SERVICE.openMenu(
                     serverPlayer,
                     requestPipe,

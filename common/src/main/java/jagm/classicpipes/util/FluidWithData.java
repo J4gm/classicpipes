@@ -16,6 +16,7 @@ import net.minecraft.world.level.material.Fluids;
 
 import java.util.Objects;
 
+/** Loader-agnostic object for handling fluids with additional data, since Forge hasn't yet switched to using data components for fluids. */
 public class FluidWithData {
 
     public static final Codec<Either<DataComponentPatch, CompoundTag>> EITHER_DATA_CODEC = new EitherCodec<>(DataComponentPatch.CODEC, CompoundTag.CODEC);
@@ -58,6 +59,9 @@ public class FluidWithData {
         return this.fluid == null || this.fluid.isSame(Fluids.EMPTY);
     }
 
+    /**
+     * @return A stack containing this fluid's bucket item, or an empty bucket if it doesn't have one, with the fluid data attached as a component.
+     */
     public ItemStack getBucketStack() {
         ItemStack bucketStack = new ItemStack(this.fluid.getBucket() != Items.AIR ? this.fluid.getBucket() : Items.BUCKET);
         bucketStack.set(ClassicPipes.FLUID_DATA_COMPONENT, this);

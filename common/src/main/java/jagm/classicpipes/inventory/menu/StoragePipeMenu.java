@@ -8,6 +8,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 
+/** Menu for the storage pipe. */
 public class StoragePipeMenu extends AbstractContainerMenu {
 
     private boolean defaultRoute;
@@ -15,10 +16,12 @@ public class StoragePipeMenu extends AbstractContainerMenu {
     private boolean leaveOne;
     private final StoragePipeEntity pipe;
 
+    // Client.
     public StoragePipeMenu(int id, Inventory playerInventory, ClientBoundThreeBoolsPayload payload) {
         this(id, playerInventory, payload.first(), payload.second(), payload.third(), null);
     }
 
+    // Common.
     public StoragePipeMenu(int id, Inventory playerInventory, boolean defaultRoute, boolean matchComponents, boolean leaveOne, StoragePipeEntity pipe) {
         super(ClassicPipes.STORAGE_PIPE_MENU, id);
         this.addStandardInventorySlots(playerInventory, 8, 84);

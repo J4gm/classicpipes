@@ -6,14 +6,18 @@ import jagm.classicpipes.util.MiscUtil;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
+/** Menu for the diamond fluid pipe. */
 public class DiamondFluidPipeMenu extends FluidFilterMenu {
 
+    // Resource location of empty bucket texture.
     private static final Identifier EMPTY_SLOT = MiscUtil.identifier("container/slot/fluid");
 
+    // Client; filter contents synced later.
     public DiamondFluidPipeMenu(int id, Inventory playerInventory) {
         this(id, playerInventory, new DirectionalFilterContainer(null, true));
     }
 
+    // Common.
     public DiamondFluidPipeMenu(int id, Inventory playerInventory, DirectionalFilterContainer filter) {
         super(ClassicPipes.DIAMOND_FLUID_PIPE_MENU, id, filter);
         for (int i = 0; i < 6; i++) {

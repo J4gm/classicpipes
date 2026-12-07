@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 
+/** Wrapper for making fluid pipes into Forge fluid handlers. */
 public class ForgeFluidPipeWrapper implements IFluidHandler {
 
     private final FluidPipeEntity pipe;

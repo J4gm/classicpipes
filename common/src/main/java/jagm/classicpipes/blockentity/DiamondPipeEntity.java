@@ -24,6 +24,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/** Item pipe for sorting items. */
 public class DiamondPipeEntity extends RoundRobinPipeEntity implements MenuProvider {
 
     private final DirectionalFilterContainer filter;
@@ -37,17 +38,22 @@ public class DiamondPipeEntity extends RoundRobinPipeEntity implements MenuProvi
     protected List<Direction> getValidDirections(BlockState state, ItemInPipe item) {
         List<Direction> validDirections = new ArrayList<>();
         Direction direction = MiscUtil.nextDirection(item.getFromDirection());
+        // Map of matching results to a list of directions with that type of matching result.
         Map<Filter.MatchingResult, List<Direction>> matchPriority = new HashMap<>();
         matchPriority.put(Filter.MatchingResult.ITEM, new ArrayList<>());
         matchPriority.put(Filter.MatchingResult.TAG, new ArrayList<>());
         matchPriority.put(Filter.MatchingResult.MOD, new ArrayList<>());
+        // For every direction except the one the item came from.
         for (int i = 0; i < 5; i++) {
             Filter.MatchingResult result = filter.directionMatches(item.getStack(), direction);
+            // If the item matches the filter, add it to the map.
             if (this.isPipeConnected(state, direction) && result.matches) {
                 matchPriority.get(result).add(direction);
             }
             direction = MiscUtil.nextDirection(direction);
         }
+        // Prioritise exact item filters over tag filters, which are prioritised over mod filters.
+        // The highest priority non-empty matching type is the only one added to the valid directions.
         if (!matchPriority.get(Filter.MatchingResult.ITEM).isEmpty()) {
             validDirections.addAll(matchPriority.get(Filter.MatchingResult.ITEM));
         } else if (!matchPriority.get(Filter.MatchingResult.TAG).isEmpty()) {
@@ -55,9 +61,11 @@ public class DiamondPipeEntity extends RoundRobinPipeEntity implements MenuProvi
         } else if (!matchPriority.get(Filter.MatchingResult.MOD).isEmpty()) {
             validDirections.addAll(matchPriority.get(Filter.MatchingResult.MOD));
         }
+        // If there were no matches, check for a match in the direction the item came from.
         if (validDirections.isEmpty() && filter.directionMatches(item.getStack(), direction).matches) {
             validDirections.add(item.getFromDirection());
         }
+        // If there were still no matches, check each direction for an empty filter and send the item that way.
         if (validDirections.isEmpty()) {
             direction = MiscUtil.nextDirection(item.getFromDirection());
             for (int i = 0; i < 5; i++) {
@@ -67,6 +75,7 @@ public class DiamondPipeEntity extends RoundRobinPipeEntity implements MenuProvi
                 direction = MiscUtil.nextDirection(direction);
             }
         }
+        // If there were still no matches and the filter of the direction the item came from is empty, send it back the way it came.
         if (validDirections.isEmpty() && filter.directionEmpty(item.getFromDirection())) {
             validDirections.add(item.getFromDirection());
         }

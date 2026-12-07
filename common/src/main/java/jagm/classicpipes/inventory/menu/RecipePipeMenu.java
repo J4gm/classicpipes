@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 
+/** Menu for the recipe pipe. */
 public class RecipePipeMenu extends FilterMenu {
 
     private final Direction[] ioDirections;
@@ -23,22 +24,26 @@ public class RecipePipeMenu extends FilterMenu {
     private final BlockPos pos;
     private boolean blockingMode;
 
+    // Client.
     public RecipePipeMenu(int id, Inventory playerInventory, ClientBoundRecipePipePayload payload) {
         this(id, playerInventory, new FilterContainer(null, 10, true), payload.slotDirections(), payload.availableDirections(), payload.pos(), payload.blockingMode());
         payload.items().forEach(stackWithSlot -> this.getFilter().setItem(stackWithSlot.slot(), stackWithSlot.stack()));
     }
 
+    // Common.
     public RecipePipeMenu(int id, Inventory playerInventory, FilterContainer filter, Direction[] ioDirections, List<Direction> availableDirections, BlockPos pos, boolean blockingMode) {
         super(ClassicPipes.RECIPE_PIPE_MENU, id, filter);
         this.ioDirections = ioDirections;
         this.availableDirections = availableDirections;
         this.pos = pos;
         this.blockingMode = blockingMode;
+        // Crafting grid.
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++) {
                 this.addSlot(new FilterSlot(filter, j + i * 3, 53 + j * 18, 17 + i * 18));
             }
         }
+        // Result slot.
         this.addSlot(new FilterSlot(filter, 9, 125, 35));
         this.addStandardInventorySlots(playerInventory, 8, 107);
     }
@@ -59,6 +64,10 @@ public class RecipePipeMenu extends FilterMenu {
         return this.getSlot(slot).hasItem();
     }
 
+    /**
+     * @param direction The current direction.
+     * @return The next available direction.
+     */
     public Direction nextDirection(Direction direction) {
         if (hasAvailableDirections()) {
             for (int i = 0; i < 6; i++) {
@@ -71,6 +80,10 @@ public class RecipePipeMenu extends FilterMenu {
         return direction;
     }
 
+    /**
+     * @param direction The current direction.
+     * @return The previous available direction.
+     */
     public Direction prevDirection(Direction direction) {
         if (hasAvailableDirections()) {
             for (int i = 0; i < 6; i++) {
@@ -90,24 +103,30 @@ public class RecipePipeMenu extends FilterMenu {
     @Override
     public void clicked(int index, int button, ContainerInput containerInput, Player player) {
         if (index >= this.getFilter().getContainerSize() || index < 0 || containerInput.equals(ContainerInput.CLONE)) {
+            // Handle a click normally if it's anywhere outside the filter or if the player is cloning the item in creative mode.
             super.clicked(index, button, containerInput, player);
         } else {
             Slot slot = this.slots.get(index);
             ItemStack stack = slot.getItem();
             if (containerInput == ContainerInput.QUICK_MOVE) {
+                // Remove a filter item if it is shift-clicked.
                 slot.set(ItemStack.EMPTY);
             } else if (containerInput == ContainerInput.PICKUP && (index != 9 || !(this.getCarried().getItem() instanceof LabelItem))) {
                 if (stack.isEmpty()) {
+                    // If the slot is empty, copy the cursor's carried stack into the slot. Place a single item on right-click, or the whole stack on left click.
                     slot.set(this.getCarried().copyWithCount(button == 0 ? this.getCarried().getCount() : 1));
                 } else {
                     if (this.getCarried().isEmpty()) {
+                        // If the slot is not empty and the cursor is not carrying an item, increment on right click and decrement on left click.
                         stack.grow(button == 0 ? -1 : 1);
                         if (stack.isEmpty()) {
                             slot.set(ItemStack.EMPTY);
                         }
                     } else if (ItemStack.isSameItemSameComponents(stack, this.getCarried())) {
+                        // If the slot is not empty, but it's the same as the cursor's carried stack, increment.
                         stack.grow(1);
                     } else {
+                        // TODO should this also have the option to place the whole stack?
                         slot.set(this.getCarried().copyWithCount(1));
                     }
                     if (stack.getCount() > 999) {

@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 
+/** Wrapper for making fluid pipes into Fabric fluid handlers. */
 public class FabricFluidPipeWrapper implements Storage<FluidVariant>, StorageView<FluidVariant> {
 
     private final FluidPipeEntity pipe;

@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.resources.Identifier;
 
+/** Small arrow button that points up or down. */
 public class IncreaseButton extends Button {
 
     private static final Identifier INCREASE_GREYED = MiscUtil.identifier("widget/increase_greyed");
@@ -16,6 +17,7 @@ public class IncreaseButton extends Button {
     private static final Identifier DECREASE_NORMAL = MiscUtil.identifier("widget/decrease");
     private static final Identifier DECREASE_SELECT = MiscUtil.identifier("widget/decrease_hovered");
 
+    // True if this should point down.
     private final boolean decrease;
 
     public IncreaseButton(int x, int y, boolean decrease, boolean active, Button.OnPress onPress) {

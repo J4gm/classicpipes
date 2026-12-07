@@ -19,6 +19,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.function.Predicate;
 
+/** Version of the Copper Pipe with a filter menu and faster extraction speed. */
 public class AdvancedCopperPipeEntity extends CopperPipeEntity implements MenuProvider {
 
     private final SingleItemFilterContainer filter;
@@ -30,6 +31,7 @@ public class AdvancedCopperPipeEntity extends CopperPipeEntity implements MenuPr
 
     @Override
     protected int extractAmount() {
+        // A full stack.
         return 64;
     }
 

@@ -30,6 +30,7 @@ public class ModLabelItem extends LabelItem {
                 player.sendSystemMessage(Component.translatable("chat." + ClassicPipes.MOD_ID + ".nothing_in_offhand"));
             }
         } else {
+            // Apply the offhand item's mod to the mod label.
             ItemStack labelStack = player.getItemInHand(hand);
             String mod = MiscUtil.modFromItem(targetStack);
             labelStack.set(ClassicPipes.LABEL_COMPONENT, mod);
@@ -45,8 +46,10 @@ public class ModLabelItem extends LabelItem {
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
         String mod = stack.get(ClassicPipes.LABEL_COMPONENT);
         if (mod != null) {
+            // Name of the mod currently set on this tag.
             tooltipAdder.accept(Component.literal(Services.LOADER_SERVICE.getModName(mod)).withStyle(ChatFormatting.LIGHT_PURPLE));
         } else {
+            // Item description.
             tooltipAdder.accept(Component.translatable("item." + ClassicPipes.MOD_ID + ".mod_label.desc").withStyle(ChatFormatting.GRAY));
         }
     }

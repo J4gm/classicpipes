@@ -6,6 +6,7 @@ import jagm.classicpipes.util.FluidInPipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 
+/** Fluid pipe for routing fluids in a single direction. */
 public class IronFluidPipeEntity extends FluidPipeEntity {
 
     public IronFluidPipeEntity(BlockPos pos, BlockState state) {

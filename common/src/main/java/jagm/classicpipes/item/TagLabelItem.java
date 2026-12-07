@@ -28,15 +28,18 @@ public class TagLabelItem extends LabelItem {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack targetStack = player.getItemInHand(hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
+        // Collect the offhand item's tags into a list of strings.
         List<String> tags = new ArrayList<>();
         for (TagKey<Item> tagKey : targetStack.tags().toList()) {
             tags.add(tagKey.location().toString());
         }
         if (targetStack.isEmpty()) {
+            // If the player has no offhand item.
             if (level.isClientSide()) {
                 player.sendSystemMessage(Component.translatable("chat." + ClassicPipes.MOD_ID + ".nothing_in_offhand"));
             }
         } else if (tags.isEmpty()) {
+            // If the offhand item has no tags.
             if (level.isClientSide()) {
                 player.sendSystemMessage(Component.translatable("chat." + ClassicPipes.MOD_ID + ".no_tags_in_hand"));
             }
@@ -44,11 +47,13 @@ public class TagLabelItem extends LabelItem {
             ItemStack labelStack = player.getItemInHand(hand);
             String currentTag = labelStack.get(ClassicPipes.LABEL_COMPONENT);
             if (currentTag == null || !tags.contains(currentTag)) {
+                // If the label item has no tag set, or has a tag not possessed by the offhand item, set its tag to the first tag of the offhand item.
                 labelStack.set(ClassicPipes.LABEL_COMPONENT, tags.getFirst());
                 if (level.isClientSide()) {
                     player.sendSystemMessage(tagSetMessage(tags.getFirst()));
                 }
             } else {
+                // Otherwise set it to the next offhand item tag after the one currently set.
                 for (int i = 0; i < tags.size(); i++) {
                     if (tags.get(i).equals(currentTag)) {
                         String tag = tags.get((i + 1) % tags.size());
@@ -65,6 +70,7 @@ public class TagLabelItem extends LabelItem {
         return InteractionResult.SUCCESS;
     }
 
+    // Get a chat message which translates the tag name if it has a translation.
     private Component tagSetMessage(String tag) {
         MutableComponent tagTranslation = Component.translatableWithFallback(labelToTranslationKey(tag), "");
         if (tagTranslation.getString().isEmpty()) {
@@ -74,6 +80,7 @@ public class TagLabelItem extends LabelItem {
         }
     }
 
+    // Get a tag's translation key from its stringified resource location.
     public static String labelToTranslationKey(String label) {
         String[] split = label.split(":");
         if (split.length < 2) {
@@ -87,12 +94,14 @@ public class TagLabelItem extends LabelItem {
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
         String tag = stack.get(ClassicPipes.LABEL_COMPONENT);
         if (tag != null) {
+            // Name and translated name of the tag on this label.
             MutableComponent tagTranslation = Component.translatableWithFallback(labelToTranslationKey(tag), "");
             if (!tagTranslation.getString().isEmpty()) {
                 tooltipAdder.accept(tagTranslation.withStyle(ChatFormatting.YELLOW));
             }
             tooltipAdder.accept(Component.literal("#" + tag).withStyle(ChatFormatting.YELLOW));
         } else {
+            // Default description text.
             tooltipAdder.accept(Component.translatable("item." + ClassicPipes.MOD_ID + ".tag_label.desc").withStyle(ChatFormatting.GRAY));
         }
     }

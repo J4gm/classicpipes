@@ -18,6 +18,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
+/**
+ * Networked pipe for keeping a container stocked with a number of a certain item.
+ * @see StockingPipeEntity
+ */
 public class StockingPipeBlock extends ContainerAdjacentNetworkedPipeBlock {
 
     public StockingPipeBlock(Properties properties) {
@@ -39,6 +43,7 @@ public class StockingPipeBlock extends ContainerAdjacentNetworkedPipeBlock {
         if (super.useWithoutItem(state, level, pos, player, hitResult).equals(InteractionResult.SUCCESS)) {
             return InteractionResult.SUCCESS;
         } else if (level instanceof ServerLevel && level.getBlockEntity(pos) instanceof StockingPipeEntity stockingPipe) {
+            // Open the menu if no previous interaction result succeeded.
             Services.LOADER_SERVICE.openMenu(
                     (ServerPlayer) player,
                     stockingPipe,
@@ -53,6 +58,7 @@ public class StockingPipeBlock extends ContainerAdjacentNetworkedPipeBlock {
     public void onNeighborChange(BlockState state, LevelReader level, BlockPos pos, BlockPos neighbor) {
         Direction facing = state.getValue(FACING).getDirection();
         if (level instanceof ServerLevel && facing != null && level.getBlockEntity(pos) instanceof StockingPipeEntity stockingPipe && neighbor.equals(pos.relative(facing))) {
+            // Schedule stocking pipe cache to update next tick.
             stockingPipe.updateCache();
         }
     }

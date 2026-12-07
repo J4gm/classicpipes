@@ -16,6 +16,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
+/** Networked pipe for requesting items from a network. */
 public class RequestPipeEntity extends NetworkedPipeEntity implements MenuProvider {
 
     public static final Component TITLE = Component.translatable("container." + ClassicPipes.MOD_ID + ".request");
@@ -46,12 +47,14 @@ public class RequestPipeEntity extends NetworkedPipeEntity implements MenuProvid
                     item.getTargetDirection() == Direction.NORTH ? 0.125F : (item.getTargetDirection() == Direction.SOUTH ? 0.875F : 0.5F)
             );
             ItemEntity ejectedItem = new ItemEntity(level, pos.getX() + offset.x, pos.getY() + offset.y, pos.getZ() + offset.z, item.getStack());
-            float v = 0.078125F;
+            // Items should be ejected slowly from the request pipe rather than at their full travel speed.
+            float v = 0.078125F; // 1/8 of a pixel.
             ejectedItem.setDeltaMovement(
                     item.getTargetDirection() == Direction.WEST ? -v : (item.getTargetDirection() == Direction.EAST ? v : 0.0F),
                     item.getTargetDirection() == Direction.DOWN ? -v : (item.getTargetDirection() == Direction.UP ? v : 0.0F),
                     item.getTargetDirection() == Direction.NORTH ? -v : (item.getTargetDirection() == Direction.SOUTH ? v : 0.0F)
             );
+            // No pickup delay for convenience.
             level.addFreshEntity(ejectedItem);
             level.playSound(ejectedItem, pos, ClassicPipes.PIPE_EJECT_SOUND, SoundSource.BLOCKS);
         }

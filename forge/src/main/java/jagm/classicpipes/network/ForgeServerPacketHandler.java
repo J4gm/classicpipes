@@ -9,6 +9,7 @@ import net.minecraftforge.network.ChannelBuilder;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.SimpleChannel;
 
+/** Helper class for registering and sending packets on the server. */
 public class ForgeServerPacketHandler {
 
     public static final SimpleChannel INSTANCE = ChannelBuilder.named(MiscUtil.identifier("main")).simpleChannel();

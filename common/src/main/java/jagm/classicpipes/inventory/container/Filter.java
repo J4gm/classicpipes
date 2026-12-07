@@ -8,14 +8,21 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Interface for containers that include a pipe filter. */
 public interface Filter extends Container {
 
     void setMatchComponents(boolean matchComponents);
 
     boolean shouldMatchComponents();
 
+    /**
+     * @return The pipe associated with this instance.
+     */
     PipeEntity getPipe();
 
+    /**
+     * @return A list of ItemStackWithSlot objects corresponding to the stacks in each slot of the filter, excluding empty slots.
+     */
     default List<ItemStackWithSlot> getItemStacksForPayload() {
         List<ItemStackWithSlot> stacks = new ArrayList<>();
         for (int slot = 0; slot < this.getContainerSize(); slot++) {
@@ -27,6 +34,11 @@ public interface Filter extends Container {
         return stacks;
     }
 
+    /** Enumeration for types of match results;
+     * ITEM if there was an exact item match,
+     * TAG if there was a tag label match,
+     * MOD if there was a mod label match,
+     * FALSE if there was no match. */
     enum MatchingResult {
 
         ITEM(true),

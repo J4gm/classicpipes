@@ -1,6 +1,7 @@
 package jagm.classicpipes.block;
 
 import jagm.classicpipes.ClassicPipes;
+import jagm.classicpipes.blockentity.FluidPipeEntity;
 import jagm.classicpipes.blockentity.RoundRobinPipeEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -9,6 +10,10 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
+/**
+ * Item pipe that only connects to wooden and brick item pipes.
+ * @see FluidPipeEntity
+ */
 public class NetherBrickPipeBlock extends BooleanDirectionsPipeBlock {
 
     public NetherBrickPipeBlock(Properties properties) {

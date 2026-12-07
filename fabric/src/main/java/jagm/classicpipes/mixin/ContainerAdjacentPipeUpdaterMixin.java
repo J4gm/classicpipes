@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+/** Mixin for Level adding a call to pipes' onNeighborChange method. */
 @Mixin(Level.class)
 @SuppressWarnings("unused")
 public abstract class ContainerAdjacentPipeUpdaterMixin {

@@ -9,6 +9,10 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
+/**
+ * Item pipe that distributes items randomly.
+ * @see BonePipeEntity
+ */
 public class BonePipeBlock extends BooleanDirectionsPipeBlock {
 
     public BonePipeBlock(Properties properties) {

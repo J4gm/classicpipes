@@ -1,6 +1,7 @@
 package jagm.classicpipes.block;
 
 import jagm.classicpipes.ClassicPipes;
+import jagm.classicpipes.blockentity.ObsidianFluidPipeEntity;
 import jagm.classicpipes.blockentity.ObsidianPipeEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -9,6 +10,10 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
+/**
+ * Fluid pipe that deletes fluids.
+ * @see ObsidianFluidPipeEntity
+ */
 public class ObsidianPipeBlock extends BooleanDirectionsPipeBlock {
 
     public ObsidianPipeBlock(Properties properties) {
@@ -27,6 +32,7 @@ public class ObsidianPipeBlock extends BooleanDirectionsPipeBlock {
 
     @Override
     protected boolean canConnectToPipe(PipeBlock pipeBlock){
+        // Does not connect to other obsidian pipes.
         return pipeBlock != this;
     }
 

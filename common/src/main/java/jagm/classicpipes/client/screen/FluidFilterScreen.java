@@ -18,6 +18,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
+/** Base class for screens with a fluid filter. */
 public abstract class FluidFilterScreen<T extends FluidFilterMenu> extends FilterScreen<T> {
 
     public FluidFilterScreen(T menu, Inventory playerInventory, Component title, int imageWidth, int imageHeight) {
@@ -29,6 +30,7 @@ public abstract class FluidFilterScreen<T extends FluidFilterMenu> extends Filte
         if (slot.container instanceof Filter && slot.hasItem() && Minecraft.getInstance().level != null && Minecraft.getInstance().player != null) {
             FluidWithData fluid = Services.LOADER_SERVICE.getFluidFromStack(slot.getItem());
             if (!fluid.isBlank()) {
+                // Render a fluid sprite instead of the item.
                 FluidModel fluidModel = Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(fluid.getFluid().defaultFluidState());
                 int tint = fluidModel.tintSource() == null ? -1 : fluidModel.tintSource().colorInWorld(Blocks.AIR.defaultBlockState(), Minecraft.getInstance().level, Minecraft.getInstance().player.blockPosition());
                 TextureAtlasSprite sprite = fluidModel.stillMaterial().sprite();
@@ -37,6 +39,7 @@ public abstract class FluidFilterScreen<T extends FluidFilterMenu> extends Filte
                 return;
             }
         }
+        // Render the item normally.
         super.extractSlot(graphics, slot, mouseX, mouseY);
     }
 
@@ -48,10 +51,12 @@ public abstract class FluidFilterScreen<T extends FluidFilterMenu> extends Filte
                 if (this.hoveredSlot.container instanceof Filter) {
                     FluidWithData fluid = Services.LOADER_SERVICE.getFluidFromStack(stack);
                     if (!fluid.isBlank()) {
+                        // Put the name of the fluid in the tooltip instead of the name of the item.
                         graphics.setTooltipForNextFrame(this.font, Services.LOADER_SERVICE.getFluidName(fluid), mouseX, mouseY);
                         return;
                     }
                 }
+                // Put the normal tooltip contents in the tooltip.
                 graphics.setTooltipForNextFrame(this.font, this.getTooltipFromContainerItem(stack), stack.getTooltipImage(), mouseX, mouseY, stack.get(DataComponents.TOOLTIP_STYLE));
             }
         }

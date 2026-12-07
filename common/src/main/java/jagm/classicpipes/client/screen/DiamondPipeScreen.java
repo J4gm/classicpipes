@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
+/** Screen for the diamond item pipe. */
 public class DiamondPipeScreen extends FilterScreen<DiamondPipeMenu> {
 
     private static final Identifier BACKGROUND = MiscUtil.identifier("textures/gui/container/diamond_pipe.png");
@@ -28,6 +29,7 @@ public class DiamondPipeScreen extends FilterScreen<DiamondPipeMenu> {
     protected void init() {
         super.init();
         this.leftPos = (this.width - 176) / 2;
+        // Match components checkbox.
         this.addRenderableWidget(SmallerCheckbox.builder()
                 .pos(this.leftPos + 8, this.topPos + 126)
                 .onValueChange(this::matchComponentsCheckboxChanged)
@@ -41,6 +43,7 @@ public class DiamondPipeScreen extends FilterScreen<DiamondPipeMenu> {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y, float f) {
         super.extractRenderState(graphics, x, y, f);
+        // Direction labels.
         for (int i = 0; i < 6; i++) {
             Component text = Component.translatable("direction." + ClassicPipes.MOD_ID + "." + Direction.from3DDataValue(i).name().toLowerCase()).withStyle(ChatFormatting.BLACK);
             graphics.text(this.font, text, this.leftPos - 30 + (35 - this.font.width(text)) / 2, this.topPos + 22 + 18 * i, -12566464, false);
@@ -56,6 +59,7 @@ public class DiamondPipeScreen extends FilterScreen<DiamondPipeMenu> {
     }
 
     private void matchComponentsCheckboxChanged(SmallerCheckbox checkbox, boolean checked) {
+        // Inform the server that the checkbox has changed.
         Services.LOADER_SERVICE.sendToServer(new ServerBoundMatchComponentsPayload(checked));
     }
 

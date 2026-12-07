@@ -10,6 +10,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
+/** Container for pipes with a single filter. */
 public class FilterContainer implements Filter {
 
     private final NonNullList<ItemStack> filter;
@@ -104,9 +105,14 @@ public class FilterContainer implements Filter {
         return this.pipe;
     }
 
+    /**
+     * @param stack An ItemStack to match against.
+     * @return The best MatchingResult found against the filter's items.
+     */
     public MatchingResult matches(ItemStack stack) {
         for (ItemStack filterStack : this.filter) {
             if (filterStack.getItem() instanceof LabelItem labelItem && labelItem.itemMatches(filterStack, stack)) {
+                // TODO remove early return in case there is an exact item match later.
                 return labelItem instanceof TagLabelItem ? MatchingResult.TAG : MatchingResult.MOD;
             } else if (filterStack.is(stack.getItem()) && (!this.shouldMatchComponents() || ItemStack.isSameItemSameComponents(stack, filterStack))) {
                 return MatchingResult.ITEM;

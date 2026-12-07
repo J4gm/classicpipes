@@ -122,6 +122,7 @@ public class ForgeEntrypoint {
         @SubscribeEvent
         public static void onRegisterCapabilities(AttachCapabilitiesEvent event) {
             if (event.getObject() instanceof ItemPipeEntity pipe) {
+                // Dynamically wrap item pipes.
                 Map<Direction, LazyOptional<IItemHandler>> wrapperForSide = new HashMap<>();
                 for (Direction side : Direction.values()) {
                     wrapperForSide.put(side, LazyOptional.of(() -> new ForgeItemPipeWrapper(pipe, side)));
@@ -137,6 +138,7 @@ public class ForgeEntrypoint {
                 });
                 event.addListener(() -> wrapperForSide.forEach((direction, lazyOptional) -> lazyOptional.invalidate()));
             } else if (event.getObject() instanceof FluidPipeEntity pipe) {
+                // Dynamically wrap fluid pipes.
                 Map<Direction, LazyOptional<IFluidHandler>> wrapperForSide = new HashMap<>();
                 for (Direction side : Direction.values()) {
                     wrapperForSide.put(side, LazyOptional.of(() -> new ForgeFluidPipeWrapper(pipe, side)));

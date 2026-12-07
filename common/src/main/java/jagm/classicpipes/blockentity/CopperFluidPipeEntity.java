@@ -15,6 +15,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.function.Predicate;
 
+/** Fluid pipe for extracting from containers. */
 public class CopperFluidPipeEntity extends FluidPipeEntity {
 
     private static final byte DEFAULT_COOLDOWN = 4;
@@ -33,22 +34,32 @@ public class CopperFluidPipeEntity extends FluidPipeEntity {
     @Override
     public void tickServer(ServerLevel level, BlockPos pos, BlockState state) {
         super.tickServer(level, pos, state);
+        // If enabled and facing a container.
         if (state.getValue(CopperFluidPipeBlock.ENABLED) && state.getValue(CopperFluidPipeBlock.FACING) != FacingOrNone.NONE) {
+            // If cooldown is finished.
             if (this.cooldown-- <= 0) {
+                // Attempt fluid extraction.
                 Direction direction = state.getValue(CopperFluidPipeBlock.FACING).getDirection();
                 if (Services.LOADER_SERVICE.handleFluidExtraction(this, state, level, pos.relative(direction), direction.getOpposite(), this.extractAmount(), this.filterPredicate())) {
                     level.sendBlockUpdated(pos, state, state, 2);
                     this.setChanged();
                 }
+                // Reset cooldown.
                 this.cooldown = DEFAULT_COOLDOWN;
             }
         }
     }
 
+    /**
+     * @return Maximum amount of fluid in millibuckets that should be extracted each time the cooldown finishes.
+     */
     protected int extractAmount() {
         return 125;
     }
 
+    /**
+     * @return Predicate to test if the pipe can extract a given fluid.
+     */
     protected Predicate<FluidWithData> filterPredicate() {
         return fluid -> true;
     }

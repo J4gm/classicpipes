@@ -4,6 +4,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandler;
 
+/** Wrapper for making item pipes into Forge item handlers. */
 public class ForgeItemPipeWrapper implements IItemHandler {
 
     private final ItemPipeEntity pipe;

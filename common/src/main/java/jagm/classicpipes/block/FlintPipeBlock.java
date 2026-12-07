@@ -9,6 +9,10 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
+/**
+ * Item pipe that ejects items like a dispenser.
+ * @see FlintPipeEntity
+ */
 public class FlintPipeBlock extends BooleanDirectionsPipeBlock {
 
     public FlintPipeBlock(Properties properties) {

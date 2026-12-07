@@ -13,6 +13,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
+/**
+ * Fluid pipe for sorting fluids.
+ * @see DiamondFluidPipeEntity
+ */
 public class DiamondFluidPipeBlock extends FluidPipeBlock {
 
     public DiamondFluidPipeBlock(Properties properties) {
@@ -31,6 +35,7 @@ public class DiamondFluidPipeBlock extends FluidPipeBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        // Open the menu.
         if (level instanceof ServerLevel && level.getBlockEntity(pos) instanceof DiamondFluidPipeEntity diamondFluidPipe) {
             player.openMenu(diamondFluidPipe);
         }

@@ -20,6 +20,10 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.List;
 
+/**
+ * Networked item pipe that attracts items that match those in an adjacent container
+ * @see MatchingPipeEntity
+ */
 public class MatchingPipeBlock extends ContainerAdjacentNetworkedPipeBlock {
 
     public MatchingPipeBlock(Properties properties) {
@@ -38,9 +42,11 @@ public class MatchingPipeBlock extends ContainerAdjacentNetworkedPipeBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        // Check if the player is trying to adjust the pipe direction.
         if (super.useWithoutItem(state, level, pos, player, hitResult).equals(InteractionResult.SUCCESS)) {
             return InteractionResult.SUCCESS;
         } else if (level instanceof ServerLevel && level.getBlockEntity(pos) instanceof MatchingPipeEntity matchingPipe) {
+            // Open the menu, sending pipe configuration as additional data.
             Services.LOADER_SERVICE.openMenu(
                     (ServerPlayer) player,
                     matchingPipe,
@@ -55,6 +61,7 @@ public class MatchingPipeBlock extends ContainerAdjacentNetworkedPipeBlock {
     public void onNeighborChange(BlockState state, LevelReader level, BlockPos pos, BlockPos neighbor) {
         Direction facing = state.getValue(FACING).getDirection();
         if (level instanceof ServerLevel && facing != null && level.getBlockEntity(pos) instanceof MatchingPipeEntity matchingPipe && neighbor.equals(pos.relative(facing))) {
+            // Flag the pipe to update its cache next tick.
             matchingPipe.updateCache();
         }
     }

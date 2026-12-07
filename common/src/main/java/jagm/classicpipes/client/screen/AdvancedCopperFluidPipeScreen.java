@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
+/** Screen for the advanced copper fluid pipe. */
 public class AdvancedCopperFluidPipeScreen extends FluidFilterScreen<AdvancedCopperFluidPipeMenu> {
 
     private static final Identifier BACKGROUND = MiscUtil.identifier("textures/gui/container/networked_pipe.png");

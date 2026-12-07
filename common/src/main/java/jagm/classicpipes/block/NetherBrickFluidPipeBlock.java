@@ -9,6 +9,10 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
+/**
+ * Fluid pipe that only connects to wooden and brick fluid pipes.
+ * @see FluidPipeEntity
+ */
 public class NetherBrickFluidPipeBlock extends FluidPipeBlock {
 
     public NetherBrickFluidPipeBlock(Properties properties) {

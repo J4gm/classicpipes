@@ -18,12 +18,14 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.function.Predicate;
 
+/** Version of the Copper Fluid Pipe with a filter menu and faster extraction speed. */
 public class AdvancedCopperFluidPipeEntity extends CopperFluidPipeEntity implements MenuProvider {
 
     private final SingleItemFilterContainer filter;
 
     public AdvancedCopperFluidPipeEntity(BlockPos pos, BlockState state) {
         super(ClassicPipes.ADVANCED_COPPER_FLUID_PIPE_ENTITY, pos, state);
+        // Fluid filters should always match components.
         this.filter = new SingleItemFilterContainer(this, 9, true);
     }
 

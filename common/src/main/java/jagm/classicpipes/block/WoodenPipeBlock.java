@@ -9,6 +9,10 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
+/**
+ * Basic item pipe.
+ * @see RoundRobinPipeEntity
+ */
 public class WoodenPipeBlock extends BooleanDirectionsPipeBlock {
 
     public WoodenPipeBlock(Properties properties) {
@@ -27,6 +31,7 @@ public class WoodenPipeBlock extends BooleanDirectionsPipeBlock {
 
     @Override
     protected boolean canConnectToPipe(PipeBlock pipeBlock){
+        // Cannot connect to other wood types.
         return !(pipeBlock instanceof WoodenPipeBlock) || pipeBlock == this;
     }
 

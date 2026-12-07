@@ -28,9 +28,15 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 
+/**
+ * Item pipe that routes items in a single direction.
+ * @see IronPipeEntity
+ */
 public class IronPipeBlock extends BooleanDirectionsPipeBlock {
 
+    /** Property defining the direction to send items. */
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
+    /** Property defining whether the pipe should send items in the opposite direction. */
     public static final BooleanProperty ENABLED = BlockStateProperties.ENABLED;
 
     public IronPipeBlock(Properties properties) {
@@ -57,10 +63,13 @@ public class IronPipeBlock extends BooleanDirectionsPipeBlock {
         builder.add(FACING, ENABLED);
     }
 
+    // The direction that items should be routed when a redstone signal is applied.
     private Direction getSecondaryDirection(Direction primaryDirection, BlockState state) {
+        // Return opposite direction if connected.
         if (this.isPipeConnected(state, primaryDirection.getOpposite())) {
             return primaryDirection.getOpposite();
         }
+        // Otherwise a redstone signal should have no effect.
         return primaryDirection;
     }
 
@@ -68,8 +77,10 @@ public class IronPipeBlock extends BooleanDirectionsPipeBlock {
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState superState = super.getStateForPlacement(context);
         if (superState != null) {
+            // For each direction check if the pipe is connected to something.
             for (Direction direction : Direction.values()) {
                 if (this.isPipeConnected(superState, direction)) {
+                    // Set FACING to the first connected direction.
                     return superState.trySetValue(FACING, direction);
                 }
             }
@@ -81,9 +92,13 @@ public class IronPipeBlock extends BooleanDirectionsPipeBlock {
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos pipePos, Direction initialDirection, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
         BlockState superState = super.updateShape(state, level, scheduledTickAccess, pipePos, initialDirection, neighborPos, neighborState, random);
+        // The first direction to check is the current one.
         Direction direction = superState.getValue(FACING);
+        // For each direction.
         for (int i = 0; i < 6; i++) {
+            // Check if the pipe is connected to something.
             if (this.isPipeConnected(superState, direction)) {
+                // If a connection is found, set FACING to that direction.
                 return superState.setValue(FACING, direction);
             }
             direction = MiscUtil.nextDirection(direction);
@@ -93,20 +108,27 @@ public class IronPipeBlock extends BooleanDirectionsPipeBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        // Right-clicking changes the direction that this sends items.
         if (player.getAbilities().mayBuild && !MiscUtil.itemIsPipe(player.getMainHandItem())) {
             Direction direction = MiscUtil.nextDirection(state.getValue(FACING));
+            // For each direction except the current one.
             for (int i = 0; i < 5; i++) {
+                // Check for a connection.
                 if (this.isPipeConnected(state, direction)) {
+                    // Set the new value of FACING and place the new block state in the world.
                     level.setBlock(pos, state.setValue(FACING, direction), 3);
                     if (level instanceof ServerLevel serverLevel) {
+                        // Play wrench sound.
                         serverLevel.playSound(null, pos, ClassicPipes.PIPE_ADJUST_SOUND, SoundSource.BLOCKS);
                     }
                     if (level.getBlockEntity(pos) instanceof ItemPipeEntity pipe) {
+                        // Re-route all fluid packets affected by the change of direction.
                         for (ItemInPipe item : pipe.getContents()) {
                             if (item.getProgress() < ItemInPipe.HALFWAY) {
                                 pipe.routeItem(state, item);
                             }
                         }
+                        // Add any new queued packets from the routing process.
                         pipe.addQueuedItems(level, false);
                         pipe.setChanged();
                     }
@@ -114,6 +136,7 @@ public class IronPipeBlock extends BooleanDirectionsPipeBlock {
                 }
                 direction = MiscUtil.nextDirection(direction);
             }
+            // If no alternative direction is found, do nothing.
         }
         return InteractionResult.PASS;
     }
@@ -126,17 +149,20 @@ public class IronPipeBlock extends BooleanDirectionsPipeBlock {
     }
 
     private void checkPoweredState(Level level, BlockPos pos, BlockState state) {
+        // Check if the block is powered by redstone and enable/disable it accordingly.
         if (state.getValue(ENABLED) && !level.hasNeighborSignal(pos)) {
             level.setBlock(pos, state.setValue(ENABLED, false).setValue(FACING, this.getSecondaryDirection(state.getValue(FACING), state)), 2);
         } else if (!state.getValue(ENABLED) && level.hasNeighborSignal(pos)) {
             level.setBlock(pos, state.setValue(ENABLED, true).setValue(FACING, this.getSecondaryDirection(state.getValue(FACING), state)), 2);
         }
+        // Re-route items affected by the change of direction.
         if (level.getBlockEntity(pos) instanceof ItemPipeEntity pipe) {
             for (ItemInPipe item : pipe.getContents()) {
                 if (item.getProgress() < ItemInPipe.HALFWAY) {
                     pipe.routeItem(state, item);
                 }
             }
+            // Add any new queued items from the routing process.
             pipe.addQueuedItems(level, false);
             pipe.setChanged();
         }

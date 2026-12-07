@@ -9,6 +9,10 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.player.Player;
 
+/**
+ * Payload allowing a client to update the default route status of a routing pipe or storage pipe.
+ * @param defaultRoute
+ */
 public record ServerBoundDefaultRoutePayload(boolean defaultRoute) implements SelfHandler {
 
     public static final Type<ServerBoundDefaultRoutePayload> TYPE = new Type<>(MiscUtil.identifier("default_route"));

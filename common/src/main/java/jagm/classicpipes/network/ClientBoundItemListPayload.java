@@ -14,6 +14,14 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Payload for sending a list of items in a network to the client-side request pipe or pipe slicer menus.
+ * @param existingItems List of items that physically exist in the network.
+ * @param craftableItems List of items that the network can potentially craft.
+ * @param sortingMode Current sorting mode of the network.
+ * @param networkPos Position of the network controller.
+ * @param requestPos Position of the pipe from which the menu was opened.
+ */
 public record ClientBoundItemListPayload(List<ItemStack> existingItems, List<ItemStack> craftableItems, SortingMode sortingMode, BlockPos networkPos, BlockPos requestPos) implements SelfHandler {
 
     public static final Type<ClientBoundItemListPayload> TYPE = new Type<>(MiscUtil.identifier("item_list"));

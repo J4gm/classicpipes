@@ -14,14 +14,18 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 
+/** A small checkbox element used in pipe GUIs. */
 public class SmallerCheckbox extends AbstractButton {
 
     private static final Identifier CHECKBOX_SELECTED_SPRITE = MiscUtil.identifier("widget/checkbox_selected");
     private static final Identifier CHECKBOX_SPRITE = MiscUtil.identifier("widget/checkbox");
     public static final int SIZE = 12;
 
+    // True if this is checked, otherwise false.
     private boolean selected;
+    // Method to run when the checkbox is changed.
     private final SmallerCheckbox.OnValueChange onValueChange;
+    // Text to render next to the checkbox.
     private final Component label;
     private final Font font;
 
@@ -35,6 +39,9 @@ public class SmallerCheckbox extends AbstractButton {
         this.font = font;
     }
 
+    /**
+     * @return A new checkbox builder.
+     */
     public static SmallerCheckbox.Builder builder() {
         return new SmallerCheckbox.Builder();
     }
@@ -45,6 +52,9 @@ public class SmallerCheckbox extends AbstractButton {
         this.onValueChange.onValueChange(this, this.selected);
     }
 
+    /**
+     * @return True if this checkbox is checked.
+     */
     public boolean selected() {
         return this.selected;
     }
@@ -64,11 +74,13 @@ public class SmallerCheckbox extends AbstractButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor graphics, int x, int y, float partialTicks) {
+        // Render the checkbox and its label.
         Identifier spriteLocation = this.selected() ? CHECKBOX_SELECTED_SPRITE : CHECKBOX_SPRITE;
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, spriteLocation, this.getX(), this.getY(), SIZE, SIZE, ARGB.white(this.alpha));
         graphics.text(this.font, this.label, this.getX() + SIZE + 2, this.getY() + 3, -12566464, false);
     }
 
+    /** Functional interface for what the checkbox should do when changed. */
     public interface OnValueChange {
         SmallerCheckbox.OnValueChange NOP = (_, _) -> {};
         void onValueChange(SmallerCheckbox checkbox, boolean value);

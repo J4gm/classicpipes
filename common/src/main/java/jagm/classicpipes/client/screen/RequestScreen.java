@@ -26,6 +26,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.Iterator;
 
+/** Screen for the request pipe and pipe slicer. */
 public class RequestScreen extends AbstractContainerScreen<RequestMenu> {
 
     private static final Identifier BACKGROUND = MiscUtil.identifier("textures/gui/container/request.png");
@@ -50,6 +51,7 @@ public class RequestScreen extends AbstractContainerScreen<RequestMenu> {
 
         super.init();
 
+        // Initialise GUI elements.
         this.searchBar = new EditBox(this.font, this.leftPos + 21, this.topPos + 22, 146, 12, Component.translatable("container.classicpipes.search"));
         this.searchBar.setCanLoseFocus(true);
         this.searchBar.setMaxLength(32);
@@ -64,6 +66,7 @@ public class RequestScreen extends AbstractContainerScreen<RequestMenu> {
         this.sort_type = Button.builder(this.menu.getSortingMode().getType(), this::changeSortType).bounds(this.width / 2 - 25, this.topPos + 198, 50, 16).build();
         this.sort_direction = Button.builder(this.menu.getSortingMode().getDirection(), this::changeSortDirection).bounds(this.width / 2 + 27, this.topPos + 198, 50, 16).build();
 
+        // Add GUI elements.
         this.addRenderableWidget(this.sort_type);
         this.addRenderableWidget(this.sort_direction);
         this.addRenderableWidget(this.searchBar);
@@ -85,11 +88,14 @@ public class RequestScreen extends AbstractContainerScreen<RequestMenu> {
         super.extractContents(graphics, mouseX, mouseY, partialTicks);
         graphics.pose().pushMatrix();
         graphics.pose().translate((float) this.leftPos, (float) this.topPos);
+        // Render the highlight behind the hovered slot.
         this.hoveredSlot = this.getHoveredSlot(mouseX, mouseY);
         if (this.hoveredSlot != null && this.hoveredSlot.isHighlightable()) {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_BACK_SPRITE, this.hoveredSlot.x - 4, this.hoveredSlot.y - 4, 24, 24);
         }
+        // Render the actual content of the slots.
         this.extractSlots(graphics, mouseX, mouseY);
+        // Render the highlight in front of the hovered slot.
         if (this.hoveredSlot != null && this.hoveredSlot.isHighlightable()) {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_FRONT_SPRITE, this.hoveredSlot.x - 4, this.hoveredSlot.y - 4, 24, 24);
         }
@@ -146,6 +152,7 @@ public class RequestScreen extends AbstractContainerScreen<RequestMenu> {
         }
     }
 
+    // Render the damage bar beneath an item.
     private void extractItemBar(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y) {
         if (stack.isBarVisible()) {
             int i = x + 2;
@@ -155,46 +162,56 @@ public class RequestScreen extends AbstractContainerScreen<RequestMenu> {
         }
     }
 
+    // Render the count of an item.
     private void extractItemCount(GuiGraphicsExtractor graphics, Font font, ItemStack stack, int x, int y, boolean craftable) {
+        // Craftable stacks have an extra item to get around the fact the game doesn't like empty item stacks, so get rid of that here.
         int count = stack.getCount() - (craftable ? 1 : 0);
+        // Get the string that should be rendered where the item count normally goes.
         String s = stringForCount(count);
+        // The colour of the number.
         int colour = colourForCount(count);
+        // The scale at which to render the item count.
         float countScale = 1.0F;
         final int guiScale = this.minecraft.getWindow().getGuiScale();
         int numerator = guiScale;
+        // Shrink the count scale until it fits in a single slot, or it has reached single-pixel scale. This shrinks large numbers to fit in the GUI.
         while (font.width(s) * countScale > 16 && numerator > 1) {
             numerator--;
             countScale = (float) numerator / guiScale;
         }
+        // Full-scale numbers are rendered a pixel to the right of the item like usual, but shrunken numbers are more legible if moved to be within the slot.
         int slotOffset = countScale == 1.0F ? 17 : 16;
         graphics.pose().pushMatrix();
         graphics.pose().translate(x + slotOffset, y + slotOffset);
         graphics.pose().scale(countScale);
+        // Render the count. Since the graphics was rescaled, 8 is the height of the text at any scale.
         graphics.text(font, s, -font.width(s), -8, colour, true);
         graphics.pose().popMatrix();
     }
 
     private static int colourForCount(int count) {
+        // Yellow if the stack is empty, otherwise white like usual.
         return count == 0 ? -256 : -1;
     }
 
     private static String stringForCount(int count) {
+        // Shortens large numbers, so they'll fit in the small space beneath an item.
         if (count == 0) {
-            return "+";
+            return "+"; // For missing but craftable items.
         } else if (count < 1000) {
-            return String.valueOf(count);
+            return String.valueOf(count); // e.g. 999
         } else if (count < 10000) {
-            return String.format("%.1f", (float) count / 1000 - 0.049F) + "K";
+            return String.format("%.1f", (float) count / 1000 - 0.049F) + "K"; // e.g. 9.9K
         } else if (count < 1000000) {
-            return count / 1000 + "K";
+            return count / 1000 + "K"; // e.g. 999K
         } else if (count < 10000000) {
-            return String.format("%.1f", (float) count / 1000000 - 0.049F) + "M";
+            return String.format("%.1f", (float) count / 1000000 - 0.049F) + "M"; // e.g. 9.9M
         } else if (count < 1000000000) {
-            return count / 1000000 + "M";
+            return count / 1000000 + "M"; // e.g. 999M
         } else if (count < Integer.MAX_VALUE) {
-            return String.format("%.1f", (float) count / 1000000000 - 0.049F) + "B";
+            return String.format("%.1f", (float) count / 1000000000 - 0.049F) + "B"; // e.g. 1.9B
         } else {
-            return "MAX";
+            return "MAX"; // For situations where the network contains more than the maximum integer value of an item, or for some modded infinite storages.
         }
     }
 
@@ -204,16 +221,23 @@ public class RequestScreen extends AbstractContainerScreen<RequestMenu> {
         Slot slot = this.getHoveredSlot(event.x(), event.y());
         if (slot != null) {
             ItemStack toRequest = slot.getItem();
+            // If the player clicked an item.
             if (!toRequest.isEmpty()) {
                 boolean craftable = this.menu.itemCraftable(toRequest);
+                // Shift-clicking or right-clicking are shortcuts.
                 if (event.hasShiftDown() || event.button() == 1) {
+                    // Get the amount to request. The minimum of a full stack or the amount in the network if shift-clicked, a single item if right-clicked.
                     int amount = event.hasShiftDown() ? Math.min(toRequest.getCount() - (craftable ? 1 : 0), toRequest.getMaxStackSize()) : 1;
                     if (amount > 0) {
+                        // Request the item.
                         Services.LOADER_SERVICE.sendToServer(new ServerBoundRequestPayload(toRequest.copyWithCount(amount), this.menu.getRequestPos()));
+                        // Shrink the stack locally, so it immediately renders with a smaller count before the server sends the change.
                         toRequest.shrink(amount);
+                        // Re-sort the item list.
                         this.menu.update();
                     }
                 } else {
+                    // Open the submenu to request a specific amount of the item.
                     this.minecraft.gui.setScreen(new RequestAmountScreen(toRequest, this, craftable));
                 }
             }
@@ -236,6 +260,7 @@ public class RequestScreen extends AbstractContainerScreen<RequestMenu> {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        // Scrolling changes the page.
         this.menu.changePage((int) -scrollY);
         return true;
     }
@@ -246,8 +271,10 @@ public class RequestScreen extends AbstractContainerScreen<RequestMenu> {
     }
 
     private void updatePageButtons() {
+        // Grey out the page buttons if they can't be used.
         this.prev_page.active = this.menu.getPage() > 0;
         this.next_page.active = this.menu.getPage() < this.menu.getMaxPage();
+        // Refocus the search bar.
         if (this.refocus) {
             this.setFocused(this.searchBar);
             this.refocus = false;
@@ -258,6 +285,7 @@ public class RequestScreen extends AbstractContainerScreen<RequestMenu> {
         SortingMode nextMode = this.minecraft.hasShiftDown() ? this.menu.getSortingMode().prevType() : this.menu.getSortingMode().nextType();
         this.sort_type.setMessage(nextMode.getType());
         this.sort_direction.setMessage(nextMode.getDirection());
+        // The menu will handle informing the server.
         this.menu.setSortingMode(nextMode);
         this.refocus = true;
     }
@@ -266,6 +294,7 @@ public class RequestScreen extends AbstractContainerScreen<RequestMenu> {
         SortingMode nextMode = this.menu.getSortingMode().otherDirection();
         this.sort_type.setMessage(nextMode.getType());
         this.sort_direction.setMessage(nextMode.getDirection());
+        // The menu will handle informing the server.
         this.menu.setSortingMode(nextMode);
         this.refocus = true;
     }

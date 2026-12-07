@@ -6,6 +6,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.Comparator;
 
+/** Enumeration of pipe network sorting modes. */
 public enum SortingMode {
 
     AMOUNT_ASCENDING((byte) 0, MiscUtil.AMOUNT.thenComparing(MiscUtil.NAME), "amount", "ascending"),
@@ -33,10 +34,16 @@ public enum SortingMode {
         return this.comparator;
     }
 
+    /**
+     * @return The component to be displayed on the sorting type button in the request menu.
+     */
     public Component getType() {
         return Component.translatable("widget." + ClassicPipes.MOD_ID + "." + this.type);
     }
 
+    /**
+     * @return The component to be displayed on the sorting direction button in the request menu.
+     */
     public Component getDirection() {
         return Component.translatable("widget." + ClassicPipes.MOD_ID + "." + this.direction);
     }

@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Direction;
 
+/** Object for holding information about a fluid packet travelling through a fluid pipe. A description of the fluid itself is stored separately. */
 public class FluidInPipe {
 
     public static final Codec<FluidInPipe> CODEC = RecordCodecBuilder.create(instance ->
@@ -37,6 +38,11 @@ public class FluidInPipe {
         this(amount, speed, progress, Direction.from3DDataValue(fromDirection), Direction.from3DDataValue(targetDirection), age);
     }
 
+    /**
+     * Move this fluid packet the distance it should travel in one tick, and increase its age.
+     * @param targetSpeed The speed towards which this packet is accelerating or decelerating.
+     * @param acceleration The acceleration or deceleration of this packet.
+     */
     public void move(short targetSpeed, short acceleration) {
         if (this.speed < targetSpeed) {
             this.speed = (short) Math.min(this.speed + acceleration, Math.min(targetSpeed, ItemInPipe.SPEED_LIMIT));
@@ -47,12 +53,21 @@ public class FluidInPipe {
         this.age++;
     }
 
+    /**
+     * Reset the progress and direction of the packet, accounting for excess distance covered.
+     * @param direction The direction from which the packet should now be travelling.
+     */
     public void resetProgress(Direction direction) {
         this.progress -= ItemInPipe.PIPE_LENGTH;
         this.fromDirection = direction;
+        // Target direction recalculated later.
         this.targetDirection = direction;
     }
 
+    /**
+     * @param amount An amount of fluid.
+     * @return A copy of this packet with the given amount of fluid in millibuckets.
+     */
     public FluidInPipe copyWithAmount(int amount) {
         return new FluidInPipe(amount, this.speed, this.progress, this.fromDirection, this.targetDirection, this.age);
     }

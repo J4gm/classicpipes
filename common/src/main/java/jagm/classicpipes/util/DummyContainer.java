@@ -4,6 +4,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.ticks.ContainerSingleItem;
 
+/** Empty dummy container. */
 public class DummyContainer implements ContainerSingleItem {
 
     @Override

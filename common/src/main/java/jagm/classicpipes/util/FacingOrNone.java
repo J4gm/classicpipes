@@ -4,6 +4,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
+/** Enumeration of the six possible facing directions plus a state in which there is no specified direction. */
 public enum FacingOrNone implements StringRepresentable {
 
     NORTH("north", Direction.NORTH),
@@ -14,6 +15,7 @@ public enum FacingOrNone implements StringRepresentable {
     DOWN("down", Direction.DOWN),
     NONE("none", null);
 
+    /** Block property holding a FacingOrNone value. */
     public static final EnumProperty<FacingOrNone> BLOCK_PROPERTY = EnumProperty.create("facing", FacingOrNone.class, FacingOrNone.values());
 
     private final String name;
@@ -33,6 +35,10 @@ public enum FacingOrNone implements StringRepresentable {
         return direction;
     }
 
+    /**
+     * @param direction A direction.
+     * @return The FacingOrNone value associated with the given direction.
+     */
     public static FacingOrNone with(Direction direction) {
         return switch (direction) {
             case Direction.NORTH -> NORTH;

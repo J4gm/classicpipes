@@ -10,6 +10,10 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
+/**
+ * Fluid pipe that only connects to other fluid pipes, not to containers.
+ * @see FluidPipeEntity
+ */
 public class BrickFluidPipeBlock extends FluidPipeBlock {
 
     public BrickFluidPipeBlock(Properties properties) {
@@ -28,7 +32,9 @@ public class BrickFluidPipeBlock extends FluidPipeBlock {
 
     @Override
     protected boolean canConnect(Level level, BlockPos pipePos, Direction direction) {
+        // Only connects to other fluid pipe blocks.
         if (level.getBlockState(pipePos.relative(direction)).getBlock() instanceof FluidPipeBlock pipeBlock) {
+            // Test that the pipe connection is valid.
             return canConnectToPipeBothWays(this, pipeBlock);
         }
         return false;

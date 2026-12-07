@@ -9,6 +9,10 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.player.Player;
 
+/**
+ * Payload allowing a client to update the leave one status of a provider pipe or storage pipe.
+ * @param leaveOne
+ */
 public record ServerBoundLeaveOnePayload(boolean leaveOne) implements SelfHandler {
 
     public static final Type<ServerBoundLeaveOnePayload> TYPE = new Type<>(MiscUtil.identifier("leave_one"));

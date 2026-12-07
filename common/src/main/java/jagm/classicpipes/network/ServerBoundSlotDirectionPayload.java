@@ -10,6 +10,12 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.player.Player;
 
+/**
+ * Payload allowing a client to update the direction that a recipe pipe slot is facing.
+ * @param pos The position of the recipe pipe.
+ * @param slot The slot to update.
+ * @param direction The direction the slot should face.
+ */
 public record ServerBoundSlotDirectionPayload(BlockPos pos, int slot, Direction direction) implements SelfHandler {
 
     public static final CustomPacketPayload.Type<ServerBoundSlotDirectionPayload> TYPE = new CustomPacketPayload.Type<>(MiscUtil.identifier("slot_direction"));

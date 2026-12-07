@@ -7,15 +7,18 @@ import jagm.classicpipes.inventory.container.SingleItemFilterContainer;
 import jagm.classicpipes.network.ClientBoundTwoBoolsPayload;
 import net.minecraft.world.entity.player.Inventory;
 
+/** Menu for the provider pipe. */
 public class ProviderPipeMenu extends FilterMenu {
 
     private boolean leaveOne;
 
+    // Client.
     public ProviderPipeMenu(int id, Inventory playerInventory, ClientBoundTwoBoolsPayload payload) {
         this(id, playerInventory, new SingleItemFilterContainer(null, 9, payload.first()), payload.second());
         payload.items().forEach(stackWithSlot -> this.getFilter().setItem(stackWithSlot.slot(), stackWithSlot.stack()));
     }
 
+    // Common.
     public ProviderPipeMenu(int id, Inventory playerInventory, Filter filter, boolean leaveOne) {
         super(ClassicPipes.PROVIDER_PIPE_MENU, id, filter);
         this.leaveOne = leaveOne;

@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.List;
 
+/** Object holding an item that has been requested from a pipe network. */
 public class RequestedItem {
 
     private static final short TIMEOUT = 24000;
@@ -34,6 +35,11 @@ public class RequestedItem {
         this.age = 0;
     }
 
+    /**
+     * Send a chat message to the player associated with this request.
+     * @param level The current level.
+     * @param component The message to send.
+     */
     public void sendMessage(ServerLevel level, Component component) {
         List<ServerPlayer> players = level.getPlayers(player -> player.getPlainTextName().equals(this.playerName));
         if (!players.isEmpty()) {
@@ -41,18 +47,37 @@ public class RequestedItem {
         }
     }
 
+    /**
+     * @param pipeItem A pipe item item.
+     * @param matchComponents True if the match must be the exact same item.
+     * @return True if the given item matches this request's item.
+     */
     public boolean matches(ItemInPipe pipeItem, boolean matchComponents) {
         return this.matches(pipeItem.getStack(), matchComponents);
     }
 
+    /**
+     * @param stack An item stack.
+     * @param matchComponents True if the match must be the exact same item.
+     * @return True if the given item stack matches this request's item.
+     */
     public boolean matches(ItemStack stack, boolean matchComponents) {
         return matchComponents ? ItemStack.isSameItemSameComponents(stack, this.stack) : ItemStack.isSameItem(stack, this.stack);
     }
 
+    /**
+     * @param anotherItem A requested item.
+     * @param matchComponents True if the match must be the exact same item.
+     * @return True if the given item matches this request's item.
+     */
     public boolean matches(RequestedItem anotherItem, boolean matchComponents) {
         return this.playerName.equals(anotherItem.playerName) && this.destination.equals(anotherItem.destination) && this.matches(anotherItem.stack, matchComponents);
     }
 
+    /**
+     * @param level The current level.
+     * @return The pipe entity at the target destination of this request.
+     */
     public NetworkedPipeEntity getTarget(Level level) {
         BlockEntity target = level.getBlockEntity(this.destination);
         if (target instanceof NetworkedPipeEntity) {
@@ -61,20 +86,33 @@ public class RequestedItem {
         return null;
     }
 
+    /**
+     * @return The amount of the item that hasn't yet been delivered.
+     */
     public int getAmountRemaining() {
         return this.stack.getCount();
     }
 
+    /**
+     * Reduce this request's remaining item count and reset its timeout.
+     * @param amount The amount of the item that arrived at its destination.
+     */
     public void arrived(int amount) {
         this.age = 0;
         this.stack.shrink(amount);
     }
 
+    /**
+     * @return True if this request has timed out.
+     */
     public boolean timedOut() {
         this.age++;
         return this.age > TIMEOUT;
     }
 
+    /**
+     * @return True if this request has been fulfilled.
+     */
     public boolean isDelivered() {
         return this.stack.getCount() <= 0;
     }

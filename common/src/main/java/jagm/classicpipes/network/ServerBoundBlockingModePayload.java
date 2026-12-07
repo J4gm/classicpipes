@@ -8,6 +8,10 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.player.Player;
 
+/**
+ * Payload allowing a client to update the "one at a time" status of a recipe pipe.
+ * @param blockingMode
+ */
 public record ServerBoundBlockingModePayload(boolean blockingMode) implements SelfHandler {
 
     public static final Type<ServerBoundBlockingModePayload> TYPE = new Type<>(MiscUtil.identifier("blocking_mode"));

@@ -9,6 +9,10 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
+/**
+ * Fluid pipe that deletes fluids.
+ * @see ObsidianFluidPipeEntity
+ */
 public class ObsidianFluidPipeBlock extends FluidPipeBlock {
 
     public ObsidianFluidPipeBlock(Properties properties) {
@@ -27,6 +31,7 @@ public class ObsidianFluidPipeBlock extends FluidPipeBlock {
 
     @Override
     protected boolean canConnectToPipe(PipeBlock pipeBlock){
+        // Does not connect to other obsidian pipes.
         return super.canConnectToPipe(pipeBlock) && pipeBlock != this;
     }
 

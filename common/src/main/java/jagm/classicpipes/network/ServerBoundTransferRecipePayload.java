@@ -12,6 +12,11 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Payload allowing a client to set the whole filter of a recipe pipe at once. Used for JEI recipe transfers.
+ * @param recipe Ordered list of item stacks in the filter.
+ * @param slots Ordered list of the slots that each of the above stacks should be placed in.
+ */
 public record ServerBoundTransferRecipePayload(List<ItemStack> recipe, List<Integer> slots) implements SelfHandler {
 
     public static final Type<ServerBoundTransferRecipePayload> TYPE = new Type<>(MiscUtil.identifier("transfer_recipe"));
@@ -31,9 +36,11 @@ public record ServerBoundTransferRecipePayload(List<ItemStack> recipe, List<Inte
     @Override
     public void handle(Player player) {
         if (player != null && player.containerMenu instanceof RecipePipeMenu menu) {
+            // Empty the crafting grid.
             for (int i = 0; i < 10; i++) {
                 menu.getSlot(i).set(ItemStack.EMPTY);
             }
+            // Refill the crafting grid with received items.
             for (int i = 0; i < this.recipe().size(); i++) {
                 menu.getSlot(this.slots().get(i)).set(this.recipe().get(i));
                 menu.getSlot(this.slots().get(i)).setChanged();

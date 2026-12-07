@@ -12,8 +12,15 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.Optional;
 
+/** Advancement trigger for when the player requests an item from a pipe network. */
 public class RequestItemTrigger extends SimpleCriterionTrigger<RequestItemTrigger.RequestItemTriggerInstance> {
 
+    /**
+     * Fire the request item trigger.
+     * @param player The player requesting the item.
+     * @param stack The item being requested.
+     * @param uniqueItemsCrafted The number of unique items scheduled to be crafted during this request.
+     */
     public void trigger(ServerPlayer player, ItemStack stack, int uniqueItemsCrafted) {
         this.trigger(player, instance -> instance.matches(stack, uniqueItemsCrafted));
     }
@@ -23,6 +30,7 @@ public class RequestItemTrigger extends SimpleCriterionTrigger<RequestItemTrigge
         return RequestItemTriggerInstance.CODEC;
     }
 
+    /** Advancement trigger instance for when the player requests an item from a pipe network. */
     public record RequestItemTriggerInstance(Optional<ContextAwarePredicate> player, Optional<ItemPredicate> item, Optional<MinMaxBounds.Ints> uniqueItemsCrafted) implements SimpleCriterionTrigger.SimpleInstance {
 
         public static final Codec<RequestItemTriggerInstance> CODEC = RecordCodecBuilder.create(instance -> instance.group(

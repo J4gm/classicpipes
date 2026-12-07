@@ -18,12 +18,16 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
+/** Screen for the recipe pipe. */
 public class RecipePipeScreen extends FilterScreen<RecipePipeMenu> {
 
     private static final Identifier BACKGROUND = MiscUtil.identifier("textures/gui/container/recipe_pipe.png");
+    // Text colours for each ingredient direction.
     private static final ChatFormatting[] DIRECTION_COLOURS = new ChatFormatting[]{ChatFormatting.LIGHT_PURPLE, ChatFormatting.GREEN, ChatFormatting.YELLOW, ChatFormatting.BLUE, ChatFormatting.GRAY, ChatFormatting.RED};
 
+    // Array of buttons for changing the directions of the ingredient slots / result slot.
     private final Button[] slotDirectionButtons;
+    // True if the appearance of the buttons needs to be updated to reflect a change of state in the recipe pipe.
     private boolean buttonsNeedUpdate;
 
     public RecipePipeScreen(RecipePipeMenu menu, Inventory playerInventory, Component title) {
@@ -36,6 +40,7 @@ public class RecipePipeScreen extends FilterScreen<RecipePipeMenu> {
     @Override
     protected void init() {
         super.init();
+        // Create buttons corresponding to each ingredient slot.
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++) {
                 int slot = j + i * 3;
@@ -45,13 +50,16 @@ public class RecipePipeScreen extends FilterScreen<RecipePipeMenu> {
                         .build();
             }
         }
+        // Create a button corresponding to the result slot.
         Direction slotDirection = this.menu.getSlotDirection(9);
         this.slotDirectionButtons[9] = Button.builder(Component.translatable("direction." + ClassicPipes.MOD_ID + ".short." + slotDirection.name().toLowerCase()).withStyle(DIRECTION_COLOURS[slotDirection.get3DDataValue()]), _ -> this.cycleSlotDirection(9))
                 .bounds(this.leftPos + 149, this.topPos + 37, 12, 12)
                 .build();
+        // Add all buttons.
         for (Button button : this.slotDirectionButtons) {
             this.addRenderableWidget(button);
         }
+        // Add one at a time checkbox.
         this.addRenderableWidget(SmallerCheckbox.builder()
                 .pos(this.leftPos + 8, this.topPos + 74)
                 .onValueChange(this::blockingModeCheckboxChanged)
@@ -60,16 +68,22 @@ public class RecipePipeScreen extends FilterScreen<RecipePipeMenu> {
                 .label(Component.translatable("widget.classicpipes.blocking_mode"), this.font)
                 .build()
         );
+        // Mark for update.
         this.buttonsNeedUpdate = true;
     }
 
+    // Cycle an ingredient slot button to the next available direction.
     private void cycleSlotDirection(int slot) {
+        // Get the next direction that the given slot can point towards.
         Direction newDirection = this.minecraft.hasShiftDown() ? this.menu.prevDirection(this.menu.getSlotDirection(slot)) : this.menu.nextDirection(this.menu.getSlotDirection(slot));
+        // Set the direction.
         this.menu.setSlotDirection(slot, newDirection);
         this.buttonsNeedUpdate = true;
+        // Inform the server that a direction has changed.
         Services.LOADER_SERVICE.sendToServer(new ServerBoundSlotDirectionPayload(this.menu.getPos(), slot, newDirection));
     }
 
+    // Create a tooltip informing the player which direction the hovered slot is pointing.
     private Tooltip createDirectionTooltip(Direction direction, boolean result) {
         return Tooltip.create(Component.translatable(
                 "tooltip." + ClassicPipes.MOD_ID + (result ? ".recipe_pipe_result" : ".recipe_pipe_grid"),
@@ -78,6 +92,7 @@ public class RecipePipeScreen extends FilterScreen<RecipePipeMenu> {
         ));
     }
 
+    // Check that buttons are correctly marked active and have the correct text and tooltip.
     private void updateButtons() {
         for (int slot = 0; slot < 10; slot++) {
             boolean active = this.menu.slotHasItem(slot) && this.menu.hasAvailableDirections();
@@ -90,6 +105,7 @@ public class RecipePipeScreen extends FilterScreen<RecipePipeMenu> {
     }
 
     private void blockingModeCheckboxChanged(SmallerCheckbox checkbox, boolean checked) {
+        // Inform the server that the checkbox has changed.
         Services.LOADER_SERVICE.sendToServer(new ServerBoundBlockingModePayload(checked));
     }
 

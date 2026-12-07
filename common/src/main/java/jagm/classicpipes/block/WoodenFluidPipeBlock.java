@@ -9,6 +9,10 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
+/**
+ * Basic fluid pipe.
+ * @see FluidPipeEntity
+ */
 public class WoodenFluidPipeBlock extends FluidPipeBlock {
 
     public WoodenFluidPipeBlock(Properties properties) {
@@ -27,6 +31,7 @@ public class WoodenFluidPipeBlock extends FluidPipeBlock {
 
     @Override
     protected boolean canConnectToPipe(PipeBlock pipeBlock){
+        // Does not connect to other wood types.
         return super.canConnectToPipe(pipeBlock) && (!(pipeBlock instanceof WoodenFluidPipeBlock) || pipeBlock == this);
     }
 

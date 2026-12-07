@@ -41,14 +41,25 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.Map;
 
+/**
+ * Base for all networked pipe blocks, and used directly by the Routing Pipe.
+ * @see RoutingPipeEntity
+ */
 public class NetworkedPipeBlock extends PipeBlock {
 
+    /** Property defining the connection state in the north direction. */
     public static final EnumProperty<ConnectionState> NORTH = EnumProperty.create("north", ConnectionState.class, ConnectionState.values());
+    /** Property defining the connection state in the east direction. */
     public static final EnumProperty<ConnectionState> EAST = EnumProperty.create("east", ConnectionState.class, ConnectionState.values());
+    /** Property defining the connection state in the south direction. */
     public static final EnumProperty<ConnectionState> SOUTH = EnumProperty.create("south", ConnectionState.class, ConnectionState.values());
+    /** Property defining the connection state in the west direction. */
     public static final EnumProperty<ConnectionState> WEST = EnumProperty.create("west", ConnectionState.class, ConnectionState.values());
+    /** Property defining the connection state in the up direction. */
     public static final EnumProperty<ConnectionState> UP = EnumProperty.create("up", ConnectionState.class, ConnectionState.values());
+    /** Property defining the connection state in the down direction. */
     public static final EnumProperty<ConnectionState> DOWN = EnumProperty.create("down", ConnectionState.class, ConnectionState.values());
+    /** Map of directions to their corresponding connection properties. */
     public static final Map<Direction, EnumProperty<ConnectionState>> PROPERTY_BY_DIRECTION = ImmutableMap.copyOf(Maps.newEnumMap(Map.of(Direction.NORTH, NORTH, Direction.EAST, EAST, Direction.SOUTH, SOUTH, Direction.WEST, WEST, Direction.UP, UP, Direction.DOWN, DOWN)));
 
     public NetworkedPipeBlock(BlockBehaviour.Properties properties) {
@@ -73,10 +84,21 @@ public class NetworkedPipeBlock extends PipeBlock {
         return state.setValue(PROPERTY_BY_DIRECTION.get(direction), connected ? (this.isLinked(state, direction) ? ConnectionState.LINKED : ConnectionState.UNLINKED) : ConnectionState.NONE);
     }
 
+    /**
+     * @param state The block state of this block.
+     * @param direction The direction being checked for a link.
+     * @return True if linked to another networked pipe in this direction, otherwise false.
+     */
     public boolean isLinked(BlockState state, Direction direction) {
         return state.getValue(PROPERTY_BY_DIRECTION.get(direction)).equals(ConnectionState.LINKED);
     }
 
+    /**
+     * @param state The current block state of this block.
+     * @param direction The direction to be set.
+     * @param linked True if linked to another networked pipe in this direction, otherwise false.
+     * @return The new block state.
+     */
     public BlockState setLinked(BlockState state, Direction direction, boolean linked) {
         return state.setValue(PROPERTY_BY_DIRECTION.get(direction), linked ? ConnectionState.LINKED : ConnectionState.UNLINKED);
     }
@@ -95,6 +117,7 @@ public class NetworkedPipeBlock extends PipeBlock {
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState superState = super.getStateForPlacement(context);
         if (superState != null) {
+            // Modify connection state based on the block's surroundings.
             return superState
                     .trySetValue(NORTH, this.canConnect(context.getLevel(), context.getClickedPos(), Direction.NORTH) ? ConnectionState.UNLINKED : ConnectionState.NONE)
                     .trySetValue(EAST, this.canConnect(context.getLevel(), context.getClickedPos(), Direction.EAST) ? ConnectionState.UNLINKED : ConnectionState.NONE)
@@ -115,6 +138,7 @@ public class NetworkedPipeBlock extends PipeBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (level instanceof ServerLevel && level.getBlockEntity(pos) instanceof RoutingPipeEntity routingPipe) {
+            // Open the routing pipe menu, including filter contents and configuration options as additional menu data.
             Services.LOADER_SERVICE.openMenu(
                     (ServerPlayer) player,
                     routingPipe,
@@ -130,6 +154,7 @@ public class NetworkedPipeBlock extends PipeBlock {
         if (stack.getItem().equals(ClassicPipes.PIPE_SLICER)) {
             if (player instanceof ServerPlayer serverPlayer && level.getBlockEntity(pos) instanceof NetworkedPipeEntity networkedPipe && networkedPipe.hasNetwork()) {
                 ClientBoundItemListPayload payload = networkedPipe.getNetwork().requestItemList(pos);
+                // Open the Request Pipe menu if the Pipe Slicer is used on any networked pipe.
                 Services.LOADER_SERVICE.openMenu(
                         serverPlayer,
                         new MenuProvider() {
@@ -153,6 +178,7 @@ public class NetworkedPipeBlock extends PipeBlock {
             }
         } else if (MiscUtil.DEBUG_MODE && stack.getItem().equals(Items.STICK)) {
             if (player instanceof ServerPlayer serverPlayer && level.getBlockEntity(pos) instanceof NetworkedPipeEntity networkedPipe && networkedPipe.hasNetwork()) {
+                // In debug mode, right-clicking a networked pipe with a stick displays all pending requests in chat.
                 for (RequestedItem requestedItem : networkedPipe.getNetwork().getRequestedItems()) {
                     serverPlayer.sendSystemMessage(Component.literal(requestedItem.getAmountRemaining() + "x " + requestedItem.getStack().getDisplayName().getString() + " to " + requestedItem.getDestination().toShortString()));
                 }
@@ -161,6 +187,12 @@ public class NetworkedPipeBlock extends PipeBlock {
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
+    /**
+     * Enum representing possible connection states for networked pipes.
+     * NONE when the pipe is not connected to anything.
+     * UNLINKED for when the pipe is connected to something but is not linked to another networked pipe in that direction.
+     * LINKED for when the pipe is connected to something and there is another networked pipe in that direction.
+     */
     public enum ConnectionState implements StringRepresentable {
 
         NONE, UNLINKED, LINKED;

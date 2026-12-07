@@ -15,8 +15,10 @@ import net.minecraft.world.level.storage.ValueOutput;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Item pipe that prioritises insertion into containers */
 public class LapisPipeEntity extends RoundRobinPipeEntity {
 
+    // Direction to be excluded from routing after an item fails to enter a container.
     private Direction entryDirection;
 
     public LapisPipeEntity(BlockPos pos, BlockState state) {
@@ -26,6 +28,7 @@ public class LapisPipeEntity extends RoundRobinPipeEntity {
 
     @Override
     public void insertPipeItem(Level level, ItemInPipe item) {
+        // Save the last direction from which an item entered the pipe.
         this.entryDirection = item.getFromDirection();
         super.insertPipeItem(level, item);
     }
@@ -35,17 +38,22 @@ public class LapisPipeEntity extends RoundRobinPipeEntity {
         List<Direction> validDirections = new ArrayList<>();
         Direction facing = state.getValue(LapisPipeBlock.FACING).getDirection();
         boolean attached = state.getValue(LapisPipeBlock.FACING) != FacingOrNone.NONE;
+        // If the pipe is facing a container and the item didn't come from the direction of that container.
         if (attached && !item.getFromDirection().equals(facing) && this.isPipeConnected(state, facing)) {
+            // Attempt to route the item into the adjacent container.
             validDirections.add(facing);
         } else {
             Direction direction = MiscUtil.nextDirection(item.getFromDirection());
+            // For each direction except the one the item came from.
             for (int i = 0; i < 5; i++) {
                 if (this.isPipeConnected(state, direction) && !direction.equals(this.entryDirection)) {
+                    // Route the item anywhere except the direction that items are entering from.
                     validDirections.add(direction);
                 }
                 direction = MiscUtil.nextDirection(direction);
             }
             if (validDirections.isEmpty() && this.isPipeConnected(state, this.entryDirection) && attached) {
+                // Route the item back the way it came if there are no other options.
                 validDirections.add(this.entryDirection);
             }
         }

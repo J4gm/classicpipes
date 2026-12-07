@@ -10,6 +10,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
+/**
+ * Payload allowing a client to request an item from a pipe network.
+ * @param stack The stack being requested from the network.
+ * @param requestPos The location of the pipe that the request was made from.
+ */
 public record ServerBoundRequestPayload(ItemStack stack, BlockPos requestPos) implements SelfHandler {
 
     public static final CustomPacketPayload.Type<ServerBoundRequestPayload> TYPE = new CustomPacketPayload.Type<>(MiscUtil.identifier("request"));

@@ -5,6 +5,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
+/** A slot that can't be modified by the player. */
 public class FilterSlot extends Slot {
 
     public FilterSlot(Container container, int slot, int x, int y) {

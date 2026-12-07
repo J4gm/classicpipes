@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
+/** Screen for the routing pipe. */
 public class RoutingPipeScreen extends FilterScreen<RoutingPipeMenu> {
 
     private static final Identifier BACKGROUND = MiscUtil.identifier("textures/gui/container/networked_pipe.png");
@@ -24,6 +25,7 @@ public class RoutingPipeScreen extends FilterScreen<RoutingPipeMenu> {
     @Override
     protected void init() {
         super.init();
+        // Match components checkbox.
         this.addRenderableWidget(SmallerCheckbox.builder()
                 .pos(this.leftPos + 8, this.topPos + 38)
                 .onValueChange(this::matchComponentsCheckboxChanged)
@@ -32,6 +34,7 @@ public class RoutingPipeScreen extends FilterScreen<RoutingPipeMenu> {
                 .label(Component.translatable("widget.classicpipes.match_components"), this.font)
                 .build()
         );
+        // Default route checkbox.
         this.addRenderableWidget(SmallerCheckbox.builder()
                 .pos(this.leftPos + 8, this.topPos + 54)
                 .onValueChange(this::defaultRouteCheckboxChanged)
@@ -56,10 +59,12 @@ public class RoutingPipeScreen extends FilterScreen<RoutingPipeMenu> {
     }
 
     private void matchComponentsCheckboxChanged(SmallerCheckbox checkbox, boolean checked) {
+        // Inform the server that the checkbox has changed.
         Services.LOADER_SERVICE.sendToServer(new ServerBoundMatchComponentsPayload(checked));
     }
 
     private void defaultRouteCheckboxChanged(SmallerCheckbox checkbox, boolean checked) {
+        // Inform the server that the checkbox has changed.
         Services.LOADER_SERVICE.sendToServer(new ServerBoundDefaultRoutePayload(checked));
     }
 

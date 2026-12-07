@@ -7,15 +7,18 @@ import jagm.classicpipes.inventory.container.SingleItemFilterContainer;
 import jagm.classicpipes.network.ClientBoundTwoBoolsPayload;
 import net.minecraft.world.entity.player.Inventory;
 
+/** Menu for the routing pipe. */
 public class RoutingPipeMenu extends FilterMenu {
 
     private boolean defaultRoute;
 
+    // Client.
     public RoutingPipeMenu(int id, Inventory playerInventory, ClientBoundTwoBoolsPayload payload) {
         this(id, playerInventory, new SingleItemFilterContainer(null, 9, payload.first()), payload.second());
         payload.items().forEach(stackWithSlot -> this.getFilter().setItem(stackWithSlot.slot(), stackWithSlot.stack()));
     }
 
+    // Common.
     public RoutingPipeMenu(int id, Inventory playerInventory, Filter filter, boolean defaultRoute) {
         super(ClassicPipes.ROUTING_PIPE_MENU, id, filter);
         this.defaultRoute = defaultRoute;

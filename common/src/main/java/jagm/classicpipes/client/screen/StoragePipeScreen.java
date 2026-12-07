@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
+/** Screen for the storage pipe. */
 public class StoragePipeScreen extends AbstractContainerScreen<StoragePipeMenu> {
 
     private static final Identifier BACKGROUND = MiscUtil.identifier("textures/gui/container/storage_pipe.png");
@@ -27,6 +28,7 @@ public class StoragePipeScreen extends AbstractContainerScreen<StoragePipeMenu> 
     @Override
     protected void init() {
         super.init();
+        // Default route checkbox.
         this.addRenderableWidget(SmallerCheckbox.builder()
                 .pos(this.leftPos + 8, this.topPos + 20)
                 .onValueChange(this::defaultRouteCheckboxChanged)
@@ -35,6 +37,7 @@ public class StoragePipeScreen extends AbstractContainerScreen<StoragePipeMenu> 
                 .label(Component.translatable("widget.classicpipes.default_route"), this.font)
                 .build()
         );
+        // Match components checkbox.
         this.addRenderableWidget(SmallerCheckbox.builder()
                 .pos(this.leftPos + 8, this.topPos + 38)
                 .onValueChange(this::matchComponentsCheckboxChanged)
@@ -43,6 +46,7 @@ public class StoragePipeScreen extends AbstractContainerScreen<StoragePipeMenu> 
                 .label(Component.translatable("widget.classicpipes.match_components"), this.font)
                 .build()
         );
+        // Leave one checkbox.
         this.addRenderableWidget(SmallerCheckbox.builder()
                 .pos(this.leftPos + 8, this.topPos + 56)
                 .onValueChange(this::leaveOneCheckboxChanged)
@@ -61,14 +65,17 @@ public class StoragePipeScreen extends AbstractContainerScreen<StoragePipeMenu> 
     }
 
     private void matchComponentsCheckboxChanged(SmallerCheckbox checkbox, boolean checked) {
+        // Inform the server that the checkbox has changed.
         Services.LOADER_SERVICE.sendToServer(new ServerBoundMatchComponentsPayload(checked));
     }
 
     private void defaultRouteCheckboxChanged(SmallerCheckbox checkbox, boolean checked) {
+        // Inform the server that the checkbox has changed.
         Services.LOADER_SERVICE.sendToServer(new ServerBoundDefaultRoutePayload(checked));
     }
 
     private void leaveOneCheckboxChanged(SmallerCheckbox checkbox, boolean checked) {
+        // Inform the server that the checkbox has changed.
         Services.LOADER_SERVICE.sendToServer(new ServerBoundLeaveOnePayload(checked));
     }
 

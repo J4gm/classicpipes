@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
+/** Screen for the matching pipe. */
 public class MatchingPipeScreen extends AbstractContainerScreen<MatchingPipeMenu> {
 
     private static final Identifier BACKGROUND = MiscUtil.identifier("textures/gui/container/matching_pipe.png");
@@ -25,6 +26,7 @@ public class MatchingPipeScreen extends AbstractContainerScreen<MatchingPipeMenu
     @Override
     protected void init() {
         super.init();
+        // Match components checkbox.
         this.addRenderableWidget(SmallerCheckbox.builder()
                 .pos(this.leftPos + 8, this.topPos + 20)
                 .onValueChange(this::matchComponentsCheckboxChanged)
@@ -49,6 +51,7 @@ public class MatchingPipeScreen extends AbstractContainerScreen<MatchingPipeMenu
     }
 
     private void matchComponentsCheckboxChanged(SmallerCheckbox checkbox, boolean checked) {
+        // Inform the server that the checkbox has changed.
         Services.LOADER_SERVICE.sendToServer(new ServerBoundMatchComponentsPayload(checked));
     }
 

@@ -12,6 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.HashMap;
 import java.util.Map;
 
+/** Container for pipes with a filter in each of the six directions. */
 public class DirectionalFilterContainer implements Filter {
 
     private final Map<Direction, NonNullList<ItemStack>> filterMap;
@@ -25,9 +26,15 @@ public class DirectionalFilterContainer implements Filter {
         this.clearContent();
     }
 
+    /**
+     * @param stack An ItemStack to match against.
+     * @param direction The direction in which the filter should check for matches.
+     * @return The best MatchingResult found against the filter's items in the given direction.
+     */
     public MatchingResult directionMatches(ItemStack stack, Direction direction) {
         for (ItemStack filterStack : filterMap.get(direction)) {
             if (filterStack.getItem() instanceof LabelItem labelItem && labelItem.itemMatches(filterStack, stack)) {
+                // TODO remove early return in case there is an exact item match later.
                 return labelItem instanceof TagLabelItem ? MatchingResult.TAG : MatchingResult.MOD;
             } else if (filterStack.is(stack.getItem()) && (!this.shouldMatchComponents() || ItemStack.isSameItemSameComponents(stack, filterStack))) {
                 return MatchingResult.ITEM;
@@ -36,6 +43,10 @@ public class DirectionalFilterContainer implements Filter {
         return MatchingResult.FALSE;
     }
 
+    /**
+     * @param direction The direction to check.
+     * @return True if a filter for the given direction is empty.
+     */
     public boolean directionEmpty(Direction direction) {
         return filterMap.get(direction).stream().allMatch(ItemStack::isEmpty);
     }

@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
+/** Screen for the diamond fluid pipe. */
 public class DiamondFluidPipeScreen extends FluidFilterScreen<DiamondFluidPipeMenu> {
 
     private static final Identifier BACKGROUND = MiscUtil.identifier("textures/gui/container/diamond_pipe.png");
@@ -29,6 +30,7 @@ public class DiamondFluidPipeScreen extends FluidFilterScreen<DiamondFluidPipeMe
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        // Render direction labels.
         for (int i = 0; i < 6; i++) {
             Component text = Component.translatable("direction." + ClassicPipes.MOD_ID + "." + Direction.from3DDataValue(i).name().toLowerCase()).withStyle(ChatFormatting.BLACK);
             graphics.text(this.font, text, this.leftPos - 30 + (35 - this.font.width(text)) / 2, this.topPos + 22 + 18 * i, -12566464, false);

@@ -21,18 +21,21 @@ import net.minecraft.world.level.storage.ValueOutput;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Fluid pipe for sorting fluids. */
 public class DiamondFluidPipeEntity extends FluidPipeEntity implements MenuProvider {
 
     private final DirectionalFilterContainer filter;
 
     public DiamondFluidPipeEntity(BlockPos pos, BlockState state) {
         super(ClassicPipes.DIAMOND_FLUID_PIPE_ENTITY, pos, state);
+        // Fluid filters should always match components.
         this.filter = new DirectionalFilterContainer(this, true);
     }
 
     @Override
     protected List<Direction> getValidDirections(BlockState state, FluidInPipe fluidPacket) {
         List<Direction> validDirections = new ArrayList<>();
+        // For each direction except the one the fluid packet came from, check if the direction has a matching filter.
         Direction direction = MiscUtil.nextDirection(fluidPacket.getFromDirection());
         ItemStack bucket = this.getFluid().getBucketStack();
         for (int i = 0; i < 5; i++) {
@@ -41,9 +44,11 @@ public class DiamondFluidPipeEntity extends FluidPipeEntity implements MenuProvi
             }
             direction = MiscUtil.nextDirection(direction);
         }
+        // Allow the fluid packet to go back the way it came if that direction has a matching filter.
         if (validDirections.isEmpty() && filter.directionMatches(bucket, direction).matches) {
             validDirections.add(fluidPacket.getFromDirection());
         }
+        // For each direction except the one the fluid packet came from, check if any direction has an empty filter.
         if (validDirections.isEmpty()) {
             direction = MiscUtil.nextDirection(fluidPacket.getFromDirection());
             for (int i = 0; i < 5; i++) {
@@ -53,6 +58,7 @@ public class DiamondFluidPipeEntity extends FluidPipeEntity implements MenuProvi
                 direction = MiscUtil.nextDirection(direction);
             }
         }
+        // Allow the fluid packet to go back the way it came if the filter in that direction is empty.
         if (validDirections.isEmpty() && filter.directionEmpty(fluidPacket.getFromDirection())) {
             validDirections.add(fluidPacket.getFromDirection());
         }

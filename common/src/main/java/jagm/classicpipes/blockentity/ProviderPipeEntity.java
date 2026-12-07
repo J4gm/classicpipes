@@ -27,11 +27,16 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+/** Networked pipe that provides items from adjacent containers to the network. */
 public class ProviderPipeEntity extends NetworkedPipeEntity implements MenuProvider, ProviderPipe {
 
+    // Filter of items that this may provide.
     private final SingleItemFilterContainer filter;
+    // True if the pipe should leave one of each item in the adjacent container.
     private boolean leaveOne;
+    // Cache of items in the adjacent container.
     private final List<ItemStack> cache;
+    // False if the cache should be refreshed at the beginning of the next tick.
     private boolean cacheInitialised = false;
 
     public ProviderPipeEntity(BlockPos pos, BlockState state) {
@@ -43,6 +48,7 @@ public class ProviderPipeEntity extends NetworkedPipeEntity implements MenuProvi
 
     @Override
     public void tickServer(ServerLevel level, BlockPos pos, BlockState state) {
+        // Check if the cache should be refreshed.
         if (!this.cacheInitialised && !state.getValue(ProviderPipeBlock.FACING).equals(FacingOrNone.NONE)) {
             this.updateCache(level, pos, state.getValue(ProviderPipeBlock.FACING).getDirection());
             this.cacheInitialised = true;
@@ -54,6 +60,7 @@ public class ProviderPipeEntity extends NetworkedPipeEntity implements MenuProvi
     public void disconnect(ServerLevel level) {
         PipeNetwork network = this.getNetwork();
         super.disconnect(level);
+        // Inform the network it should refresh its cache because this pipe is no longer accessible.
         if (network != null) {
             network.cacheUpdated();
         }
@@ -96,10 +103,17 @@ public class ProviderPipeEntity extends NetworkedPipeEntity implements MenuProvi
         return new ProviderPipeMenu(id, playerInventory, this.filter, this.leaveOne);
     }
 
+    /**
+     * @return True if the filter should match an item's exact components.
+     */
     public boolean shouldMatchComponents() {
         return this.filter.shouldMatchComponents();
     }
 
+    /**
+     * Set the value of leaveOne and schedule a cache update.
+     * @param leaveOne True if the pipe should leave one of each type of item in the container.
+     */
     public void setLeaveOne(boolean leaveOne) {
         this.leaveOne = leaveOne;
         Direction facing = this.getBlockState().getValue(ProviderPipeBlock.FACING).getDirection();
@@ -108,26 +122,34 @@ public class ProviderPipeEntity extends NetworkedPipeEntity implements MenuProvi
         }
     }
 
+    /**
+     * @return True if the pipe should leave one of each type of item in the container.
+     */
     public boolean shouldLeaveOne() {
         return this.leaveOne;
     }
 
     private void updateCache(ServerLevel level, BlockPos pos, Direction facing) {
         this.cache.clear();
+        // Get the items that can be extracted from the container.
         List<ItemStack> stacks = Services.LOADER_SERVICE.getExtractableContainerItems(level, pos.relative(facing), facing.getOpposite());
         Iterator<ItemStack> iterator = stacks.iterator();
         while (iterator.hasNext()) {
             ItemStack stack = iterator.next();
             if (stack.getItem() instanceof LabelItem || !this.filter.isEmpty() && !this.filter.matches(stack).matches) {
+                // Ignore labels.
                 iterator.remove();
             } else if (this.shouldLeaveOne()) {
+                // Shrink all stacks by one if leaveOne is enabled.
                 stack.shrink(1);
                 if (stack.isEmpty()) {
                     iterator.remove();
                 }
             }
         }
+        // Add result to cache.
         this.cache.addAll(stacks);
+        // Inform the network it needs to refresh its cache.
         if (this.hasNetwork()) {
             this.getNetwork().cacheUpdated();
         }

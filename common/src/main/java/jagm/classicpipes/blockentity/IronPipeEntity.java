@@ -6,6 +6,7 @@ import jagm.classicpipes.util.ItemInPipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 
+/** Item pipe that routes items in a single direction. */
 public class IronPipeEntity extends ItemPipeEntity {
 
     public IronPipeEntity(BlockPos pos, BlockState state) {
@@ -20,6 +21,7 @@ public class IronPipeEntity extends ItemPipeEntity {
 
     @Override
     protected boolean canJoinNetwork() {
+        // Iron pipes only permit travel in one direction, so they are unsuitable for networks.
         return false;
     }
 

@@ -18,6 +18,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
+/**
+ * Networked pipe block that provides items to the network from adjacent containers.
+ * @see ProviderPipeEntity
+ */
 public class ProviderPipeBlock extends ContainerAdjacentNetworkedPipeBlock {
 
     public ProviderPipeBlock(Properties properties) {
@@ -39,6 +43,7 @@ public class ProviderPipeBlock extends ContainerAdjacentNetworkedPipeBlock {
         if (super.useWithoutItem(state, level, pos, player, hitResult).equals(InteractionResult.SUCCESS)) {
             return InteractionResult.SUCCESS;
         } else if (level instanceof ServerLevel && level.getBlockEntity(pos) instanceof ProviderPipeEntity providerPipe) {
+            // Open the provider pipe menu if there has not yet been a successful interaction result, and pass filter contents and configuration options as additional menu data.
             Services.LOADER_SERVICE.openMenu(
                     (ServerPlayer) player,
                     providerPipe,
@@ -53,6 +58,7 @@ public class ProviderPipeBlock extends ContainerAdjacentNetworkedPipeBlock {
     public void onNeighborChange(BlockState state, LevelReader level, BlockPos pos, BlockPos neighbor) {
         Direction facing = state.getValue(FACING).getDirection();
         if (level instanceof ServerLevel && facing != null && level.getBlockEntity(pos) instanceof ProviderPipeEntity providerPipe && neighbor.equals(pos.relative(facing))) {
+            // Schedule a cache update to check if container contents changed.
             providerPipe.updateCache();
         }
     }

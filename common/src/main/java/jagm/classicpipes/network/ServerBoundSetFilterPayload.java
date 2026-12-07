@@ -13,6 +13,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
+/**
+ * Payload allowing a client to update the filter of a pipe.
+ * @param slot The slot to update.
+ * @param stack The stack to place in the slot.
+ */
 public record ServerBoundSetFilterPayload(int slot, ItemStack stack) implements SelfHandler {
 
     public static final Type<ServerBoundSetFilterPayload> TYPE = new Type<>(MiscUtil.identifier("set_filter"));

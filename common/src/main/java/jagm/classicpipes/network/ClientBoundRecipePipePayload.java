@@ -11,6 +11,14 @@ import net.minecraft.world.ItemStackWithSlot;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Payload for sending the data of a recipe pipe to the client.
+ * @param items The items in the recipe pipe's filter.
+ * @param slotDirections A map of the direction that each slot is connected to.
+ * @param availableDirections A list of directions in which the recipe pipe is connected to something but not connected to the rest of the network.
+ * @param pos The position of the recipe pipe.
+ * @param blockingMode True if the recipe pipe is in "one at a time" mode.
+ */
 public record ClientBoundRecipePipePayload(List<ItemStackWithSlot> items, Direction[] slotDirections, List<Direction> availableDirections, BlockPos pos, boolean blockingMode) {
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientBoundRecipePipePayload> STREAM_CODEC = StreamCodec.composite(

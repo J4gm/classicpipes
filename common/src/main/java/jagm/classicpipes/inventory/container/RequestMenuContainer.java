@@ -5,6 +5,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
+/** Container for the request menu. */
 public class RequestMenuContainer implements Container {
 
     private static final int DISPLAY_SIZE = 8 * 9;

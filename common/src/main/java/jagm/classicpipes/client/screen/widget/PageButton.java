@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.resources.Identifier;
 
+/** Small arrow button that points left or right. */
 public class PageButton extends Button {
 
     private static final Identifier PREV_GREYED = MiscUtil.identifier("widget/prev_page_greyed");
@@ -16,6 +17,7 @@ public class PageButton extends Button {
     private static final Identifier NEXT_NORMAL = MiscUtil.identifier("widget/next_page");
     private static final Identifier NEXT_SELECT = MiscUtil.identifier("widget/next_page_hovered");
 
+    // True if pointing left, otherwise false.
     private final boolean prev;
 
     public PageButton(int x, int y, boolean prev, boolean active, OnPress onPress) {

@@ -7,6 +7,7 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
+/** Wrapper for making item pipes into NeoForge item handlers. */
 public class NeoForgeItemPipeWrapper extends SnapshotJournal<ItemStack> implements ResourceHandler<ItemResource> {
 
     private final ItemPipeEntity pipe;

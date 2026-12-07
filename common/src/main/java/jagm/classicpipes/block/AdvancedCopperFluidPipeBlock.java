@@ -13,6 +13,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
+/**
+ * Version of the Copper Fluid Pipe with a filter menu and faster extraction speed.
+ * @see AdvancedCopperFluidPipeEntity
+ */
 public class AdvancedCopperFluidPipeBlock extends CopperFluidPipeBlock {
 
     public AdvancedCopperFluidPipeBlock(Properties properties, boolean inverted) {
@@ -31,11 +35,13 @@ public class AdvancedCopperFluidPipeBlock extends CopperFluidPipeBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        // If the player is crouching, call the super method (which changes the pipe's direction) instead of opening the menu.
         if (player.isCrouching()) {
             if (super.useWithoutItem(state, level, pos, player, hitResult).equals(InteractionResult.SUCCESS)) {
                 return InteractionResult.SUCCESS;
             }
         }
+        // Open the menu if no previous interaction succeeded.
         if (level instanceof ServerLevel && level.getBlockEntity(pos) instanceof AdvancedCopperFluidPipeEntity pipe) {
             player.openMenu(pipe);
         }

@@ -12,14 +12,22 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 import java.util.Map;
 
+/** Abstract class for all pipe blocks where each direction can only be in one of two states. */
 public abstract class BooleanDirectionsPipeBlock extends PipeBlock {
 
+    /** Property defining whether this pipe is connected in the north direction. */
     public static final BooleanProperty NORTH = BlockStateProperties.NORTH;
+    /** Property defining whether this pipe is connected in the east direction. */
     public static final BooleanProperty EAST = BlockStateProperties.EAST;
+    /** Property defining whether this pipe is connected in the south direction. */
     public static final BooleanProperty SOUTH = BlockStateProperties.SOUTH;
+    /** Property defining whether this pipe is connected in the west direction. */
     public static final BooleanProperty WEST = BlockStateProperties.WEST;
+    /** Property defining whether this pipe is connected in the up direction. */
     public static final BooleanProperty UP = BlockStateProperties.UP;
+    /** Property defining whether this pipe is connected in the down direction. */
     public static final BooleanProperty DOWN = BlockStateProperties.DOWN;
+    /** Map of directions to the corresponding property. */
     public static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION = ImmutableMap.copyOf(Maps.newEnumMap(Map.of(Direction.NORTH, NORTH, Direction.EAST, EAST, Direction.SOUTH, SOUTH, Direction.WEST, WEST, Direction.UP, UP, Direction.DOWN, DOWN)));
 
     public BooleanDirectionsPipeBlock(Properties properties) {
@@ -48,6 +56,7 @@ public abstract class BooleanDirectionsPipeBlock extends PipeBlock {
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState superState = super.getStateForPlacement(context);
         if (superState != null) {
+            // Modify connection state based on the block's surroundings.
             return superState
                     .trySetValue(NORTH, this.canConnect(context.getLevel(), context.getClickedPos(), Direction.NORTH))
                     .trySetValue(EAST, this.canConnect(context.getLevel(), context.getClickedPos(), Direction.EAST))

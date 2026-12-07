@@ -26,11 +26,16 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/** Networked pipe for routing items through a network. */
 public class RoutingPipeEntity extends NetworkedPipeEntity implements MenuProvider, OverflowHandlingPipe {
 
+    // Filter containing items that should be routed here.
     private final SingleItemFilterContainer filter;
+    // True if this is a default route.
     private boolean defaultRoute;
+    // Lists of items that cannot fit in adjacent containers, mapped to each direction.
     private final Map<Direction, List<ItemStack>> cannotFit;
+    // Timer to re-check if the adjacent container is still full.
     private int overflowCheck;
 
     public RoutingPipeEntity(BlockPos pos, BlockState state) {
@@ -44,6 +49,7 @@ public class RoutingPipeEntity extends NetworkedPipeEntity implements MenuProvid
     @Override
     public void tickServer(ServerLevel level, BlockPos pos, BlockState state) {
         super.tickServer(level, pos, state);
+        // Clear the full container map every five seconds.
         if (this.overflowCheck++ > 100) {
             this.overflowCheck = 0;
             this.cannotFit.clear();
@@ -95,6 +101,10 @@ public class RoutingPipeEntity extends NetworkedPipeEntity implements MenuProvid
         return this.defaultRoute;
     }
 
+    /**
+     * Set whether this is a default route and update the network accordingly.
+     * @param defaultRoute True if this should be a default route.
+     */
     public void setDefaultRoute(boolean defaultRoute) {
         this.defaultRoute = defaultRoute;
         if (defaultRoute) {
@@ -104,6 +114,10 @@ public class RoutingPipeEntity extends NetworkedPipeEntity implements MenuProvid
         }
     }
 
+    /**
+     * @param stack The stack being checked against this pipe's filter.
+     * @return True if the given item matches this pipe's filter.
+     */
     public FilterContainer.MatchingResult canRouteItemHere(ItemStack stack) {
         return this.filter.matches(stack);
     }
@@ -135,6 +149,11 @@ public class RoutingPipeEntity extends NetworkedPipeEntity implements MenuProvid
         return false;
     }
 
+    /**
+     * @param stack The stack to check.
+     * @param direction The direction of the adjacent container to check.
+     * @return False if a stack has been marked as not fitting in an adjacent container, otherwise true.
+     */
     public boolean itemCanFit(ItemStack stack, Direction direction) {
         if (this.getBlockState().getValue(NetworkedPipeBlock.PROPERTY_BY_DIRECTION.get(direction)).equals(NetworkedPipeBlock.ConnectionState.UNLINKED)) {
             return !this.cannotFit.containsKey(direction) || this.cannotFit.get(direction).stream().noneMatch(cannotFitStack -> ItemStack.isSameItemSameComponents(cannotFitStack, stack));

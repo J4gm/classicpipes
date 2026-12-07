@@ -8,15 +8,18 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 
+/** Menu for the matching pipe. */
 public class MatchingPipeMenu extends AbstractContainerMenu {
 
     private boolean matchComponents;
     private final MatchingPipeEntity pipe;
 
+    // Client.
     public MatchingPipeMenu(int id, Inventory playerInventory, ClientBoundBoolPayload payload) {
         this(id, playerInventory, payload.value(), null);
     }
 
+    // Common.
     public MatchingPipeMenu(int id, Inventory playerInventory, boolean matchComponents, MatchingPipeEntity pipe) {
         super(ClassicPipes.MATCHING_PIPE_MENU, id);
         this.addStandardInventorySlots(playerInventory, 8, 66);

@@ -11,6 +11,7 @@ import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
+/** Wrapper for making fluid pipes into NeoForge fluid handlers. */
 public class NeoForgeFluidPipeWrapper extends SnapshotJournal<Tuple<FluidResource, FluidInPipe>> implements ResourceHandler<FluidResource> {
 
     private final FluidPipeEntity pipe;

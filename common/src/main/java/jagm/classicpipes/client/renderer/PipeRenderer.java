@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/** Block entity renderer for item pipes. */
 public class PipeRenderer<T extends ItemPipeEntity> implements BlockEntityRenderer<T, PipeRenderer.PipeRenderState> {
 
     protected final BlockEntityRendererProvider.Context context;
@@ -44,19 +45,25 @@ public class PipeRenderer<T extends ItemPipeEntity> implements BlockEntityRender
     public void extractRenderState(T pipe, PipeRenderState pipeState, float partialTicks, Vec3 cameraPos, ModelFeatureRenderer.CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(pipe, pipeState, partialTicks, cameraPos, breakProgress);
         List<ItemInPipeRenderState> itemRenderStates = new ArrayList<>();
+        // The distance from the player's camera to this pipe.
         double distance = Vec3.atCenterOf(pipe.getBlockPos()).distanceTo(cameraPos);
+        // The maximum number of items to render in a pipe. Fewer items render at higher distances.
         int maxItems = (int) (32 / Math.max(1, distance - 8));
         if (maxItems > 0) {
             List<ItemInPipe> contents = pipe.getContents();
+            // Step through the pipe contents in increments, so a good sample of the contained items is rendered.
             int step = Math.ceilDiv(contents.size(), maxItems);
             for (int i = 0; i < contents.size(); i += step) {
                 ItemInPipe item = contents.get(i);
+                // Create a stack render state and update it with the stack to be rendered.
                 ItemStackRenderState stackState = new ItemStackRenderState();
                 this.context.itemModelResolver().updateForTopItem(stackState, item.getStack(), ItemDisplayContext.FIXED, pipe.getLevel(), null, 0);
+                // Store the pipe item render state.
                 itemRenderStates.add(new ItemInPipeRenderState(stackState, item.getRenderPosition(partialTicks), item.getProgress() < ItemInPipe.HALFWAY ? item.getFromDirection() : item.getTargetDirection()));
             }
         }
         if (pipe instanceof NetworkedPipeEntity networkedPipe) {
+            // Networked pipes need additional data for rendering debug information.
             pipeState.initialise(itemRenderStates, pipe.networkDistances, this.context.font(), networkedPipe.isController(), networkedPipe.syncedNetworkPos);
         } else {
             pipeState.initialise(itemRenderStates, pipe.networkDistances, this.context.font());
@@ -65,23 +72,29 @@ public class PipeRenderer<T extends ItemPipeEntity> implements BlockEntityRender
 
     @Override
     public void submit(PipeRenderState pipeState, PoseStack poses, SubmitNodeCollector queue, CameraRenderState cameraState) {
+        // Skip if empty.
         if (!pipeState.contents().isEmpty()) {
             for (ItemInPipeRenderState itemState : pipeState.contents()) {
                 poses.pushPose();
+                // Translate and scale item.
                 poses.translate(itemState.renderPos());
                 poses.scale(0.4375F, 0.4375F, 0.4375F);
+                // Rotate the item to face along the correct axis.
                 if (itemState.direction().equals(Direction.EAST) || itemState.direction().equals(Direction.WEST)) {
                     poses.mulPose(Axis.YP.rotationDegrees(90.0F));
                 } else if (itemState.direction().equals(Direction.UP) || itemState.direction().equals(Direction.DOWN)) {
                     poses.mulPose(Axis.XP.rotationDegrees(90.0F));
                 }
+                // Submit item for rendering.
                 itemState.stackState().submit(poses, queue, pipeState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
                 poses.popPose();
             }
         }
         if (MiscUtil.DEBUG_MODE) {
             Font font = pipeState.font();
+            // Background tint of text rendered in the world.
             int background = (int)(Minecraft.getInstance().options.getBackgroundOpacity(0.25F) * 255.0F) << 24;
+            // Render distances to adjacently linked networked pipes.
             for (Direction direction : pipeState.networkDistances().keySet()) {
                 Component component = Component.literal(String.valueOf(pipeState.networkDistances().get(direction).b()));
                 poses.pushPose();
@@ -96,6 +109,7 @@ public class PipeRenderer<T extends ItemPipeEntity> implements BlockEntityRender
                 queue.submitText(poses, xOffset, 0.0F, component.getVisualOrderText(), false, Font.DisplayMode.NORMAL, pipeState.lightCoords, -2130706433, background, 0);
                 poses.popPose();
             }
+            // Render the location of this network's controller pipe, or "CONTROLLER" if this pipe is the network controller.
             if (pipeState.syncedNetworkPos() != null) {
                 Component component = Component.literal(pipeState.controller() ? "CONTROLLER" : pipeState.syncedNetworkPos().toShortString());
                 poses.pushPose();
@@ -109,6 +123,7 @@ public class PipeRenderer<T extends ItemPipeEntity> implements BlockEntityRender
         }
     }
 
+    /** Store the render state of the pipe ahead of rendering. */
     public static class PipeRenderState extends BlockEntityRenderState {
 
         private List<ItemInPipeRenderState> contents;

@@ -22,11 +22,16 @@ import net.minecraft.world.level.storage.ValueOutput;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Networked pipe which filters items against the contents of an adjacent container. */
 public class MatchingPipeEntity extends NetworkedPipeEntity implements MenuProvider, MatchingPipe {
 
+    // True if the matching pipe should filter items according to exact components.
     private boolean matchComponents;
+    // Cache of the items in the adjacent container.
     private final List<ItemStack> cache;
+    // Flag indicating if the cache needs to be refreshed.
     private boolean cacheInitialised;
+    // List of items that should not be routed here because the container is too full to fit them.
     private final List<ItemStack> cannotFit;
 
     public MatchingPipeEntity(BlockPos pos, BlockState state) {
@@ -39,6 +44,7 @@ public class MatchingPipeEntity extends NetworkedPipeEntity implements MenuProvi
 
     @Override
     public void tickServer(ServerLevel level, BlockPos pos, BlockState state) {
+        // Check if the cache needs to be refreshed.
         if (!this.cacheInitialised && !state.getValue(MatchingPipeBlock.FACING).equals(FacingOrNone.NONE)) {
             this.updateCache(level, pos, state.getValue(MatchingPipeBlock.FACING).getDirection());
             this.cacheInitialised = true;
@@ -46,6 +52,7 @@ public class MatchingPipeEntity extends NetworkedPipeEntity implements MenuProvi
         super.tickServer(level, pos, state);
     }
 
+    // Refresh the cache.
     private void updateCache(ServerLevel level, BlockPos pos, Direction facing) {
         this.cache.clear();
         this.cannotFit.clear();

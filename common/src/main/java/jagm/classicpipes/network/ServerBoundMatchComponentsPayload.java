@@ -10,6 +10,10 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.player.Player;
 
+/**
+ * Payload allowing a client to update the match components status of pipes with item filters.
+ * @param matchComponents
+ */
 public record ServerBoundMatchComponentsPayload(boolean matchComponents) implements SelfHandler {
 
     public static final CustomPacketPayload.Type<ServerBoundMatchComponentsPayload> TYPE = new CustomPacketPayload.Type<>(MiscUtil.identifier("match_components"));
